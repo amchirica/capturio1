@@ -1,0 +1,124 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { mockLeads, statusLabels, statusColors, categoryLabels, formatLabels, LeadStatus } from '@/lib/mock-data';
+import { Plus, Search, Phone, MessageSquare, ChevronRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+const statusFilters: { label: string; value: LeadStatus | 'all' }[] = [
+  { label: 'Toate', value: 'all' },
+  { label: 'Nou', value: 'nou' },
+  { label: 'Contactat', value: 'contactat' },
+  { label: 'Ofertat', value: 'ofertat' },
+  { label: 'Follow-up', value: 'follow_up' },
+  { label: 'Negociere', value: 'negociere' },
+  { label: 'Confirmat', value: 'confirmat' },
+];
+
+export default function LeadsPage() {
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<LeadStatus | 'all'>('all');
+  const navigate = useNavigate();
+
+  const filtered = mockLeads.filter((l) => {
+    if (filter !== 'all' && l.status !== filter) return false;
+    if (search && !l.name.toLowerCase().includes(search.toLowerCase()) && !l.city.toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  return (
+    <div className="p-4 lg:p-8 animate-fade-in">
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Lead-uri</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{mockLeads.length} lead-uri totale</p>
+        </div>
+        <Link to="/leads/new">
+          <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Lead nou</Button>
+        </Link>
+      </div>
+
+      {/* Search */}
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Caută lead-uri..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-9"
+        />
+      </div>
+
+      {/* Filters */}
+      <div className="flex gap-1.5 overflow-x-auto pb-3 mb-4 scrollbar-none">
+        {statusFilters.map((f) => (
+          <button
+            key={f.value}
+            onClick={() => setFilter(f.value)}
+            className={cn(
+              'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors shrink-0',
+              filter === f.value
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+            )}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Lead List */}
+      <div className="space-y-2">
+        {filtered.map((lead) => (
+          <Card
+            key={lead.id}
+            className="hover:bg-secondary/50 transition-colors cursor-pointer"
+            onClick={() => navigate(`/leads/${lead.id}`)}
+          >
+            <CardContent className="p-4">
+              <div className="flex items-start justify-between mb-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-sm truncate">{lead.name}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {categoryLabels[lead.category]} · {formatLabels[lead.format]} · {lead.city}
+                  </p>
+                </div>
+                <span className={cn('text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 ml-2', statusColors[lead.status])}>
+                  {statusLabels[lead.status]}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <span>{lead.projectDate}</span>
+                  {lead.estimatedBudget > 0 && <span>{lead.estimatedBudget.toLocaleString()} RON</span>}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="ghost" size="icon" className="h-7 w-7"
+                    onClick={(e) => { e.stopPropagation(); window.open(`tel:${lead.phone}`); }}
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost" size="icon" className="h-7 w-7"
+                    onClick={(e) => { e.stopPropagation(); window.open(`https://wa.me/${lead.phone.replace(/\s/g, '')}`); }}
+                  >
+                    <MessageSquare className="h-3.5 w-3.5" />
+                  </Button>
+                  <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+        {filtered.length === 0 && (
+          <div className="text-center py-16">
+            <p className="text-muted-foreground text-sm">Niciun lead găsit</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
