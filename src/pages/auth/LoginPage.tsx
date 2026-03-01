@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Aperture } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -21,6 +22,8 @@ export default function LoginPage() {
     try {
       await login(email, password);
       navigate('/dashboard');
+    } catch (err: any) {
+      toast.error(err.message || 'Eroare la autentificare');
     } finally {
       setLoading(false);
     }
@@ -51,9 +54,7 @@ export default function LoginPage() {
         </form>
         <p className="text-center text-sm text-muted-foreground mt-6">
           Nu ai cont?{' '}
-          <Link to="/signup" className="text-primary hover:underline font-medium">
-            Creează cont
-          </Link>
+          <Link to="/signup" className="text-primary hover:underline font-medium">Creează cont</Link>
         </p>
       </div>
     </div>
