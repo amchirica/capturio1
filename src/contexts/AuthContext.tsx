@@ -1,51 +1,75 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import type { User as SupaUser, Session } from '@supabase/supabase-js';
 
 interface User {
   id: string;
   name: string;
   email: string;
-  studioName: string;
 }
 
 interface AuthContextType {
   user: User | null;
+  session: Session | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+function mapUser(u: SupaUser): User {
+  return {
+    id: u.id,
+    name: u.user_metadata?.name || u.email?.split('@')[0] || '',
+    email: u.email || '',
+  };
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('capturio_user');
-    if (stored) setUser(JSON.parse(stored));
-    setIsLoading(false);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
+      setSession(s);
+      setUser(s?.user ? mapUser(s.user) : null);
+      setIsLoading(false);
+    });
+
+    supabase.auth.getSession().then(({ data: { session: s } }) => {
+      setSession(s);
+      setUser(s?.user ? mapUser(s.user) : null);
+      setIsLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
-  const login = async (email: string, _password: string) => {
-    const u: User = { id: '1', name: email.split('@')[0], email, studioName: 'Studio Foto' };
-    localStorage.setItem('capturio_user', JSON.stringify(u));
-    setUser(u);
+  const login = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
   };
 
-  const signup = async (name: string, email: string, _password: string) => {
-    const u: User = { id: '1', name, email, studioName: `${name}'s Studio` };
-    localStorage.setItem('capturio_user', JSON.stringify(u));
-    setUser(u);
+  const signup = async (name: string, email: string, password: string) => {
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name } },
+    });
+    if (error) throw error;
   };
 
-  const logout = () => {
-    localStorage.removeItem('capturio_user');
+  const logout = async () => {
+    await supabase.auth.signOut();
     setUser(null);
+    setSession(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, session, isLoading, login, signup, logout }}>
       {children}
     </AuthContext.Provider>
   );

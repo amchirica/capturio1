@@ -51,6 +51,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const isActive = (href: string) =>
     location.pathname === href || location.pathname.startsWith(href + '/');
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
   return (
     <div className="flex h-screen bg-background">
       {/* Desktop Sidebar */}
@@ -90,7 +95,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             Setări
           </Link>
           <button
-            onClick={() => { logout(); navigate('/login'); }}
+            onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground hover:bg-secondary hover:text-foreground w-full transition-colors"
           >
             <LogOut className="h-5 w-5" />
@@ -101,7 +106,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <main className="flex-1 flex flex-col min-h-0 min-w-0">
-        {/* Mobile header */}
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar shrink-0">
           <div className="flex items-center gap-2">
             <Aperture className="h-6 w-6 text-primary" />
@@ -164,7 +168,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 Setări
               </Link>
               <button
-                onClick={() => { setMoreOpen(false); logout(); navigate('/login'); }}
+                onClick={() => { setMoreOpen(false); handleLogout(); }}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium text-muted-foreground hover:bg-secondary"
               >
                 <LogOut className="h-5 w-5" />

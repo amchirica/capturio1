@@ -26,6 +26,8 @@ export default function SignupPage() {
       await signup(name, email, password);
       toast.success('Cont creat cu succes!');
       navigate('/dashboard');
+    } catch (err: any) {
+      toast.error(err.message || 'Eroare la crearea contului');
     } finally {
       setLoading(false);
     }
@@ -64,9 +66,7 @@ export default function SignupPage() {
         </form>
         <p className="text-center text-sm text-muted-foreground mt-6">
           Ai deja cont?{' '}
-          <Link to="/login" className="text-primary hover:underline font-medium">
-            Intră în cont
-          </Link>
+          <Link to="/login" className="text-primary hover:underline font-medium">Intră în cont</Link>
         </p>
       </div>
     </div>
