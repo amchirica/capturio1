@@ -14,6 +14,91 @@ export type Database = {
   }
   public: {
     Tables: {
+      contracts: {
+        Row: {
+          client_email: string | null
+          client_name: string
+          content: string
+          created_at: string
+          event_date: string | null
+          id: string
+          lead_id: string | null
+          notes: string | null
+          project_id: string | null
+          sent_at: string | null
+          signature_data: string | null
+          signed_at: string | null
+          signer_name: string | null
+          status: string
+          title: string
+          total_value: number | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          client_email?: string | null
+          client_name?: string
+          content?: string
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          project_id?: string | null
+          sent_at?: string | null
+          signature_data?: string | null
+          signed_at?: string | null
+          signer_name?: string | null
+          status?: string
+          title?: string
+          total_value?: number | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          client_email?: string | null
+          client_name?: string
+          content?: string
+          created_at?: string
+          event_date?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string | null
+          project_id?: string | null
+          sent_at?: string | null
+          signature_data?: string | null
+          signed_at?: string | null
+          signer_name?: string | null
+          status?: string
+          title?: string
+          total_value?: number | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       equipment: {
         Row: {
           brand: string | null
@@ -287,6 +372,66 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      projects: {
+        Row: {
+          client_name: string
+          created_at: string
+          id: string
+          lead_id: string | null
+          location: string | null
+          name: string
+          notes: string | null
+          project_date: string | null
+          status: string
+          total_value: number | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          client_name?: string
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          location?: string | null
+          name: string
+          notes?: string | null
+          project_date?: string | null
+          status?: string
+          total_value?: number | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          client_name?: string
+          created_at?: string
+          id?: string
+          lead_id?: string | null
+          location?: string | null
+          name?: string
+          notes?: string | null
+          project_date?: string | null
+          status?: string
+          total_value?: number | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       quote_items: {
         Row: {

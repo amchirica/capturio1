@@ -16,6 +16,7 @@ import ClientsPage from "@/pages/ClientsPage";
 import FollowUpsPage from "@/pages/FollowUpsPage";
 import CalendarPage from "@/pages/CalendarPage";
 import ProjectsPage from "@/pages/ProjectsPage";
+import ContractsPage from "@/pages/ContractsPage";
 import QuotesPage from "@/pages/QuotesPage";
 import TasksPage from "@/pages/TasksPage";
 import EquipmentPage from "@/pages/EquipmentPage";
@@ -52,6 +53,7 @@ const App = () => (
             <Route path="/followups" element={<ProtectedRoute><FollowUpsPage /></ProtectedRoute>} />
             <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
             <Route path="/projects" element={<ProtectedRoute><ProjectsPage /></ProtectedRoute>} />
+            <Route path="/contracts" element={<ProtectedRoute><ContractsPage /></ProtectedRoute>} />
             <Route path="/quotes" element={<ProtectedRoute><QuotesPage /></ProtectedRoute>} />
             <Route path="/tasks" element={<ProtectedRoute><TasksPage /></ProtectedRoute>} />
             <Route path="/equipment" element={<ProtectedRoute><EquipmentPage /></ProtectedRoute>} />
