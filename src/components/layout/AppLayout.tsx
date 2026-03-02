@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import {
   LayoutDashboard, UserPlus, Users, Bell, FileText, Calendar as CalIcon,
   FolderKanban, CheckSquare, Camera, UsersRound, CreditCard, Copy,
-  Settings, LogOut, Home, Menu, Aperture,
+  Settings, LogOut, Home, Menu, Aperture, FileSignature,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,7 @@ const navItems = [
   { label: 'Echipament', icon: Camera, href: '/equipment' },
   { label: 'Echipă', icon: UsersRound, href: '/team' },
   { label: 'Plăți', icon: CreditCard, href: '/payments' },
+  { label: 'Contracte', icon: FileSignature, href: '/contracts' },
   { label: 'Templates', icon: Copy, href: '/templates' },
 ];
 
