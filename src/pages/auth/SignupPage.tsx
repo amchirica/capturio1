@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Aperture } from 'lucide-react';
+import { Aperture, CheckCircle } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function SignupPage() {
@@ -13,6 +13,7 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
   const { signup, user } = useAuth();
   const navigate = useNavigate();
 
@@ -21,17 +22,37 @@ export default function SignupPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password !== confirm) { toast.error('Parolele nu coincid'); return; }
+    if (password.length < 6) { toast.error('Parola trebuie să aibă minim 6 caractere'); return; }
     setLoading(true);
     try {
       await signup(name, email, password);
-      toast.success('Cont creat cu succes!');
-      navigate('/dashboard');
+      setEmailSent(true);
     } catch (err: any) {
       toast.error(err.message || 'Eroare la crearea contului');
     } finally {
       setLoading(false);
     }
   };
+
+  if (emailSent) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <div className="w-full max-w-sm animate-fade-in text-center">
+          <div className="flex items-center justify-center mb-4">
+            <CheckCircle className="h-12 w-12 text-success" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight mb-2">Verifică-ți email-ul</h1>
+          <p className="text-sm text-muted-foreground mb-6">
+            Am trimis un link de confirmare la <strong>{email}</strong>. Accesează-l pentru a-ți activa contul.
+          </p>
+          <p className="text-xs text-muted-foreground mb-4">Nu ai primit email-ul? Verifică și folderul Spam.</p>
+          <Link to="/login">
+            <Button variant="outline" className="w-full">Mergi la Login</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
@@ -53,8 +74,8 @@ export default function SignupPage() {
             <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@studio.ro" required className="mt-1.5" />
           </div>
           <div>
-            <Label htmlFor="password">Parolă</Label>
-            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="mt-1.5" />
+            <Label htmlFor="password">Parolă (min. 6 caractere)</Label>
+            <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} className="mt-1.5" />
           </div>
           <div>
             <Label htmlFor="confirm">Confirmă parola</Label>
