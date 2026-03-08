@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Aperture, Lock, Check, Loader2, Tag } from 'lucide-react';
+import { Lock, Check, Loader2, Tag } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { usePricing } from '@/hooks/usePricing';
@@ -77,7 +78,7 @@ export default function PaywallPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Aperture className="h-5 w-5 text-primary" />
+                <Logo size={20} />
                 <span className="font-bold">Premium</span>
                 {pricing.isPromo2026Active && (
                   <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-medium">{pricing.promoLabel}</span>

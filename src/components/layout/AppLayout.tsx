@@ -7,8 +7,9 @@ import { formatPrice } from '@/lib/pricing';
 import {
   LayoutDashboard, UserPlus, Users, Bell, FileText, Calendar as CalIcon,
   FolderKanban, CheckSquare, Camera, UsersRound, CreditCard, Copy,
-  Settings, LogOut, Home, Menu, Aperture, FileSignature, Lock, Sparkles, Loader2,
+  Settings, LogOut, Home, Menu, FileSignature, Lock, Sparkles, Loader2,
 } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -112,7 +113,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-[260px] flex-col border-r border-border bg-sidebar shrink-0">
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-border">
-          <Aperture className="h-7 w-7 text-primary" />
+          <Logo size={28} />
           <span className="text-lg font-bold tracking-tight text-foreground">Kapturio Copilot</span>
         </div>
         <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
@@ -161,7 +162,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <main className="flex-1 flex flex-col min-h-0 min-w-0">
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar shrink-0">
           <div className="flex items-center gap-2">
-            <Aperture className="h-6 w-6 text-primary" />
+            <Logo size={24} />
             <span className="font-bold tracking-tight">Kapturio Copilot</span>
           </div>
           <Button variant="ghost" size="icon" onClick={() => navigate('/settings/profile')}>

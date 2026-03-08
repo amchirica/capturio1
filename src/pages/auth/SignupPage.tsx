@@ -4,7 +4,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { Aperture, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 import { toast } from 'sonner';
 
 export default function SignupPage() {
@@ -59,7 +60,7 @@ export default function SignupPage() {
       <div className="w-full max-w-sm animate-fade-in">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <Aperture className="h-10 w-10 text-primary" />
+            <Logo size={40} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Creează cont Kapturio Copilot</h1>
           <p className="text-sm text-muted-foreground mt-1.5">Tot business-ul tău foto-video, într-un singur loc.</p>
