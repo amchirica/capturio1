@@ -2,6 +2,8 @@ import { ReactNode, useState } from 'react';
 import { Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSubscription } from '@/hooks/useSubscription';
+import { usePricing } from '@/hooks/usePricing';
+import { formatPrice } from '@/lib/pricing';
 import {
   LayoutDashboard, UserPlus, Users, Bell, FileText, Calendar as CalIcon,
   FolderKanban, CheckSquare, Camera, UsersRound, CreditCard, Copy,
@@ -39,6 +41,7 @@ const bottomNav = [
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, isLoading, logout } = useAuth();
   const { isPremium, isTrialing, trialDaysLeft, accessLevel, loading: subLoading, subscriptionStatus } = useSubscription();
+  const pricing = usePricing();
   const location = useLocation();
   const navigate = useNavigate();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -79,6 +82,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
     navigate('/login');
   };
 
+  const trialPriceText = pricing.isPromo2026Active
+    ? `Activează Premium la ${formatPrice(pricing.monthlyPrice)}/lună (promo 2026)`
+    : `Activează Premium la ${formatPrice(pricing.monthlyPrice)}/lună`;
+
   const trialBanner = isTrialing && trialDaysLeft > 0 && (
     <div className="bg-primary/10 border-b border-primary/20 px-4 py-2 flex items-center justify-between text-sm">
       <span className="flex items-center gap-2">
@@ -86,7 +93,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <span>Trial Premium activ — <strong>{trialDaysLeft} {trialDaysLeft === 1 ? 'zi rămasă' : 'zile rămase'}</strong></span>
       </span>
       <Button size="sm" variant="default" className="h-7 text-xs" onClick={() => navigate('/settings/billing')}>
-        Activează Premium
+        {trialPriceText}
       </Button>
     </div>
   );
