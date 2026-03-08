@@ -34,7 +34,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm animate-fade-in">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-2 mb-3">
-            <Aperture className="h-10 w-10 text-primary" />
+            <Logo size={40} />
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Bine ai venit în Kapturio Copilot</h1>
           <p className="text-sm text-muted-foreground mt-1.5">Intră în contul tău de studio</p>
