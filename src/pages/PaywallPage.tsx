@@ -78,7 +78,7 @@ export default function PaywallPage() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Aperture className="h-5 w-5 text-primary" />
+                <Logo size={20} />
                 <span className="font-bold">Premium</span>
                 {pricing.isPromo2026Active && (
                   <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-medium">{pricing.promoLabel}</span>

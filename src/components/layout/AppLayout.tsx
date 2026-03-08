@@ -7,8 +7,9 @@ import { formatPrice } from '@/lib/pricing';
 import {
   LayoutDashboard, UserPlus, Users, Bell, FileText, Calendar as CalIcon,
   FolderKanban, CheckSquare, Camera, UsersRound, CreditCard, Copy,
-  Settings, LogOut, Home, Menu, Aperture, FileSignature, Lock, Sparkles, Loader2,
+  Settings, LogOut, Home, Menu, FileSignature, Lock, Sparkles, Loader2,
 } from 'lucide-react';
+import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
