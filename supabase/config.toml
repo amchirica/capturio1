@@ -1,1 +1,10 @@
 project_id = "pdygpzgkdotbnzoqnjjr"
+
+[functions.stripe-checkout]
+verify_jwt = false
+
+[functions.stripe-portal]
+verify_jwt = false
+
+[functions.stripe-webhooks]
+verify_jwt = false
