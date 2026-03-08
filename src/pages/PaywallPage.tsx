@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Aperture, Lock, Check, Loader2 } from 'lucide-react';
+import { Aperture, Lock, Check, Loader2, Tag } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { usePricing } from '@/hooks/usePricing';
+import { formatPrice } from '@/lib/pricing';
+import { cn } from '@/lib/utils';
 
 const features = [
   'Lead-uri nelimitate',
@@ -17,14 +20,18 @@ const features = [
   'Suport prioritar',
 ];
 
+type BillingInterval = 'month' | 'year';
+
 export default function PaywallPage() {
   const [loading, setLoading] = useState(false);
+  const [interval, setInterval] = useState<BillingInterval>('month');
+  const pricing = usePricing();
 
   const handleActivate = async () => {
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('stripe-checkout', {
-        body: { return_url: window.location.origin + '/settings/billing' },
+        body: { return_url: window.location.origin + '/settings/billing', interval },
       });
       if (error) throw error;
       if (data?.url) window.open(data.url, '_blank');
@@ -34,6 +41,9 @@ export default function PaywallPage() {
       setLoading(false);
     }
   };
+
+  const currentPrice = interval === 'year' ? pricing.yearlyPrice : pricing.monthlyPrice;
+  const intervalLabel = interval === 'year' ? 'an' : 'lună';
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
@@ -52,18 +62,69 @@ export default function PaywallPage() {
           </p>
         </div>
 
+        {/* Promo banner */}
+        {pricing.isPromo2026Active && (
+          <div className="mb-4 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 flex items-center gap-3">
+            <Tag className="h-5 w-5 text-primary shrink-0" />
+            <div>
+              <p className="text-sm font-semibold text-primary">Promo 2026: -25% pentru abonamente noi</p>
+              <p className="text-xs text-muted-foreground">{pricing.promoDescription}</p>
+            </div>
+          </div>
+        )}
+
         <Card className="mb-6">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Aperture className="h-5 w-5 text-primary" />
                 <span className="font-bold">Premium</span>
+                {pricing.isPromo2026Active && (
+                  <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-medium">{pricing.promoLabel}</span>
+                )}
               </div>
               <div className="text-right">
-                <span className="text-2xl font-bold">7€</span>
-                <span className="text-sm text-muted-foreground">/lună/utilizator</span>
+                {pricing.isPromo2026Active ? (
+                  <div>
+                    <span className="text-sm line-through text-muted-foreground mr-1">
+                      {formatPrice(interval === 'year' ? pricing.yearlyPriceStandard : pricing.monthlyPriceStandard)}
+                    </span>
+                    <span className="text-2xl font-bold text-primary">{formatPrice(currentPrice)}</span>
+                    <span className="text-sm text-muted-foreground">/{intervalLabel}/utilizator</span>
+                  </div>
+                ) : (
+                  <div>
+                    <span className="text-2xl font-bold">{formatPrice(currentPrice)}</span>
+                    <span className="text-sm text-muted-foreground">/{intervalLabel}/utilizator</span>
+                  </div>
+                )}
               </div>
             </div>
+
+            {/* Interval toggle */}
+            <div className="flex items-center gap-2 mb-4">
+              <div className="inline-flex rounded-lg border border-border p-0.5 bg-muted/50 w-full">
+                <button
+                  onClick={() => setInterval('month')}
+                  className={cn(
+                    'flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors',
+                    interval === 'month' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                  )}
+                >
+                  Lunar
+                </button>
+                <button
+                  onClick={() => setInterval('year')}
+                  className={cn(
+                    'flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors',
+                    interval === 'year' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                  )}
+                >
+                  Anual {interval !== 'year' && <span className="text-primary text-[10px]">-17%</span>}
+                </button>
+              </div>
+            </div>
+
             <p className="text-sm text-muted-foreground mb-4">
               Deblochează toate funcțiile: lead-uri, follow-up, oferte, calendar, proiecte, echipamente și echipă.
             </p>
@@ -79,9 +140,12 @@ export default function PaywallPage() {
               {loading ? (
                 <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Se procesează...</>
               ) : (
-                'Activează Premium'
+                <>Activează Premium — {formatPrice(currentPrice)}/{intervalLabel}</>
               )}
             </Button>
+            {pricing.isPromo2026Active && (
+              <p className="text-[11px] text-center text-muted-foreground mt-2">Blochează prețul promo cât timp rămâi abonat</p>
+            )}
           </CardContent>
         </Card>
 

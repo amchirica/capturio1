@@ -7,7 +7,22 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const PRICE_ID = "price_1T8aysA3ZErslkugl2VgHCkp";
+// Price IDs
+const PRICES = {
+  monthlyStandard: "price_1T8bSRA3ZErslkugKR0tJUVy",
+  yearlyStandard: "price_1T8bT9A3ZErslkugxyp2p0Fo",
+  monthlyPromo2026: "price_1T8bTZA3ZErslkugfR1OLx1m",
+  yearlyPromo2026: "price_1T8bUmA3ZErslkugcHPcH1o5",
+};
+
+function getActivePriceId(interval: "month" | "year"): string {
+  const now = new Date();
+  const isPromo = now.getFullYear() === 2026;
+  if (interval === "year") {
+    return isPromo ? PRICES.yearlyPromo2026 : PRICES.yearlyStandard;
+  }
+  return isPromo ? PRICES.monthlyPromo2026 : PRICES.monthlyStandard;
+}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -39,7 +54,6 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Get workspace
     const { data: membership } = await supabaseAdmin
       .from("workspace_members")
       .select("workspace_id, workspaces(*)")
@@ -59,7 +73,6 @@ Deno.serve(async (req) => {
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2024-12-18.acacia" });
 
-    // Get or create Stripe customer
     let customerId = workspace.stripe_customer_id;
     if (!customerId) {
       const { data: profile } = await supabaseAdmin
@@ -83,25 +96,27 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const returnUrl = body.return_url || req.headers.get("origin") + "/settings/billing";
+    const interval: "month" | "year" = body.interval === "year" ? "year" : "month";
 
-    // Count seats (workspace members)
     const { count: seatCount } = await supabaseAdmin
       .from("workspace_members")
       .select("*", { count: "exact", head: true })
       .eq("workspace_id", workspaceId);
+
+    const priceId = getActivePriceId(interval);
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: "subscription",
       line_items: [
         {
-          price: PRICE_ID,
+          price: priceId,
           quantity: seatCount || 1,
         },
       ],
       success_url: `${returnUrl}?checkout=success`,
       cancel_url: `${returnUrl}?checkout=cancel`,
-      metadata: { workspace_id: workspaceId },
+      metadata: { workspace_id: workspaceId, interval },
       subscription_data: {
         metadata: { workspace_id: workspaceId },
       },
