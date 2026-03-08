@@ -113,7 +113,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-[260px] flex-col border-r border-border bg-sidebar shrink-0">
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-border">
-          <Aperture className="h-7 w-7 text-primary" />
+          <Logo size={28} />
           <span className="text-lg font-bold tracking-tight text-foreground">Kapturio Copilot</span>
         </div>
         <nav className="flex-1 overflow-y-auto py-3 px-3 space-y-0.5">
