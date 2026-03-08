@@ -40,7 +40,7 @@ export default function SignupPage() {
           <div className="flex items-center justify-center gap-2 mb-3">
             <Aperture className="h-10 w-10 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Creează cont Capturio</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Creează cont Kapturio Copilot</h1>
           <p className="text-sm text-muted-foreground mt-1.5">Tot business-ul tău foto-video, într-un singur loc.</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">

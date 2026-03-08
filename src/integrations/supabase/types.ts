@@ -537,6 +537,59 @@ export type Database = {
           },
         ]
       }
+      subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean | null
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          price_id: string | null
+          quantity_seats: number
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          price_id?: string | null
+          quantity_seats?: number
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean | null
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          price_id?: string | null
+          quantity_seats?: number
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tasks: {
         Row: {
           assigned_to: string | null
@@ -728,6 +781,11 @@ export type Database = {
           name: string
           owner_id: string
           phone: string | null
+          plan: string
+          stripe_customer_id: string | null
+          subscription_status: string
+          trial_end: string | null
+          trial_start: string | null
           updated_at: string
         }
         Insert: {
@@ -740,6 +798,11 @@ export type Database = {
           name?: string
           owner_id: string
           phone?: string | null
+          plan?: string
+          stripe_customer_id?: string | null
+          subscription_status?: string
+          trial_end?: string | null
+          trial_start?: string | null
           updated_at?: string
         }
         Update: {
@@ -752,6 +815,11 @@ export type Database = {
           name?: string
           owner_id?: string
           phone?: string | null
+          plan?: string
+          stripe_customer_id?: string | null
+          subscription_status?: string
+          trial_end?: string | null
+          trial_start?: string | null
           updated_at?: string
         }
         Relationships: []

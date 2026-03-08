@@ -11,10 +11,10 @@ export function useWorkspace() {
   useEffect(() => {
     if (!user) { setWorkspaceId(null); setWorkspace(null); setLoading(false); return; }
 
-    const fetch = async () => {
+    const fetchWorkspace = async () => {
       const { data } = await supabase
         .from('workspace_members')
-        .select('workspace_id, workspaces(*)')
+        .select('workspace_id, workspaces(id, name, email, phone, city, currency, logo_url, owner_id, plan, subscription_status, stripe_customer_id, trial_start, trial_end)')
         .eq('user_id', user.id)
         .limit(1)
         .maybeSingle();
@@ -25,7 +25,7 @@ export function useWorkspace() {
       }
       setLoading(false);
     };
-    fetch();
+    fetchWorkspace();
   }, [user]);
 
   return { workspaceId, workspace, loading };

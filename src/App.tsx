@@ -26,6 +26,7 @@ import TemplatesPage from "@/pages/TemplatesPage";
 import ProfilePage from "@/pages/settings/ProfilePage";
 import StudioPage from "@/pages/settings/StudioPage";
 import BillingPage from "@/pages/settings/BillingPage";
+import PaywallPage from "@/pages/PaywallPage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/paywall" element={<ProtectedRoute><PaywallPage /></ProtectedRoute>} />
             <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
             <Route path="/leads" element={<ProtectedRoute><LeadsPage /></ProtectedRoute>} />
             <Route path="/leads/new" element={<ProtectedRoute><NewLeadPage /></ProtectedRoute>} />
