@@ -7,6 +7,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+const PRICE_ID = "price_1T8aysA3ZErslkugl2VgHCkp";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -23,37 +25,32 @@ Deno.serve(async (req) => {
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
-        headers: corsHeaders,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    const supabaseClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: corsHeaders,
-      });
-    }
-    const userId = claimsData.claims.sub;
 
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+    const token = authHeader.replace("Bearer ", "");
+    const { data: { user }, error: userError } = await supabaseAdmin.auth.getUser(token);
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     // Get workspace
     const { data: membership } = await supabaseAdmin
       .from("workspace_members")
       .select("workspace_id, workspaces(*)")
-      .eq("user_id", userId)
+      .eq("user_id", user.id)
       .limit(1)
       .maybeSingle();
 
     if (!membership) {
       return new Response(JSON.stringify({ error: "No workspace found" }), {
         status: 400,
-        headers: corsHeaders,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
@@ -68,13 +65,13 @@ Deno.serve(async (req) => {
       const { data: profile } = await supabaseAdmin
         .from("profiles")
         .select("email, name")
-        .eq("user_id", userId)
+        .eq("user_id", user.id)
         .maybeSingle();
 
       const customer = await stripe.customers.create({
-        email: profile?.email || "",
+        email: profile?.email || user.email || "",
         name: profile?.name || "",
-        metadata: { workspace_id: workspaceId, user_id: userId },
+        metadata: { workspace_id: workspaceId, user_id: user.id },
       });
       customerId = customer.id;
 
@@ -85,7 +82,7 @@ Deno.serve(async (req) => {
     }
 
     const body = await req.json();
-    const returnUrl = body.return_url || "https://capturio1.lovable.app/settings/billing";
+    const returnUrl = body.return_url || req.headers.get("origin") + "/settings/billing";
 
     // Count seats (workspace members)
     const { count: seatCount } = await supabaseAdmin
@@ -98,15 +95,7 @@ Deno.serve(async (req) => {
       mode: "subscription",
       line_items: [
         {
-          price_data: {
-            currency: "eur",
-            product_data: {
-              name: "Kapturio Copilot Premium",
-              description: "Acces complet la toate funcțiile",
-            },
-            unit_amount: 700,
-            recurring: { interval: "month" },
-          },
+          price: PRICE_ID,
           quantity: seatCount || 1,
         },
       ],

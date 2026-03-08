@@ -21,40 +21,35 @@ Deno.serve(async (req) => {
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
-
-    const supabaseClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_PUBLISHABLE_KEY")!, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const token = authHeader.replace("Bearer ", "");
-    const { data: claimsData, error: claimsError } = await supabaseClient.auth.getClaims(token);
-    if (claimsError || !claimsData?.claims) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: corsHeaders });
-    }
-    const userId = claimsData.claims.sub;
 
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
+    const token = authHeader.replace("Bearer ", "");
+    const { data: { user }, error: userError } = await supabaseAdmin.auth.getUser(token);
+    if (userError || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     const { data: membership } = await supabaseAdmin
       .from("workspace_members")
       .select("workspace_id, workspaces(*)")
-      .eq("user_id", userId)
+      .eq("user_id", user.id)
       .limit(1)
       .maybeSingle();
 
     if (!membership) {
-      return new Response(JSON.stringify({ error: "No workspace" }), { status: 400, headers: corsHeaders });
+      return new Response(JSON.stringify({ error: "No workspace" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const workspace = (membership as any).workspaces;
     if (!workspace.stripe_customer_id) {
-      return new Response(JSON.stringify({ error: "No Stripe customer" }), { status: 400, headers: corsHeaders });
+      return new Response(JSON.stringify({ error: "No Stripe customer" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2024-12-18.acacia" });
     const body = await req.json();
-    const returnUrl = body.return_url || "https://capturio1.lovable.app/settings/billing";
+    const returnUrl = body.return_url || req.headers.get("origin") + "/settings/billing";
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: workspace.stripe_customer_id,
