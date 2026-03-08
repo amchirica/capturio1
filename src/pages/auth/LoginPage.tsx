@@ -36,7 +36,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-center gap-2 mb-3">
             <Aperture className="h-10 w-10 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Bine ai venit în Capturio</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Bine ai venit în Kapturio Copilot</h1>
           <p className="text-sm text-muted-foreground mt-1.5">Intră în contul tău de studio</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">

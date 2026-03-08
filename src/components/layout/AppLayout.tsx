@@ -110,7 +110,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar shrink-0">
           <div className="flex items-center gap-2">
             <Aperture className="h-6 w-6 text-primary" />
-            <span className="font-bold tracking-tight">Capturio</span>
+            <span className="font-bold tracking-tight">Kapturio Copilot</span>
           </div>
           <Button variant="ghost" size="icon" onClick={() => navigate('/settings/profile')}>
             <Settings className="h-5 w-5" />

@@ -22,7 +22,7 @@ export default function BillingPage() {
   return (
     <div className="p-4 lg:p-8 animate-fade-in">
       <h1 className="text-xl lg:text-2xl font-bold tracking-tight mb-1">Abonament</h1>
-      <p className="text-sm text-muted-foreground mb-6">Gestionează planul tău Capturio</p>
+      <p className="text-sm text-muted-foreground mb-6">Gestionează planul tău Kapturio Copilot</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-2xl">
         {plans.map((plan) => (
