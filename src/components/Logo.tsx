@@ -14,9 +14,7 @@ export function Logo({ className = '', size = 28 }: LogoProps) {
       width={size}
       height={size}
       className={`logo-primary ${className}`}
-      style={{ 
-        filter: 'brightness(0) saturate(100%) invert(62%) sepia(85%) saturate(1200%) hue-rotate(5deg) brightness(102%) contrast(95%)',
-      }}
+      style={{ objectFit: 'contain' }}
     />
   );
 }
