@@ -61,7 +61,7 @@ export default function NewLeadPage() {
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div><Label>Telefon</Label><Input placeholder="+40 7xx xxx xxx" className="mt-1.5" value={form.phone} onChange={e => set('phone', e.target.value)} /></div>
-          <div><Label>Email</Label><Input type="email" placeholder="email@client.ro" className="mt-1.5" value={form.email} onChange={e => set('email', e.target.value)} /></div>
+          <div><Label>Email</Label><Input placeholder="email@client.ro sau '-'" className="mt-1.5" value={form.email} onChange={e => set('email', e.target.value)} /></div>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
