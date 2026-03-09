@@ -7,12 +7,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FileText, Plus, Trash2, Copy, ChevronRight } from 'lucide-react';
+import { FileText, Plus, Trash2, Copy, Pencil } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
-import { categoryLabels, ProjectCategory } from '@/lib/mock-data';
 
 const quoteStatuses: Record<string, string> = {
   draft: 'Draft', trimisa: 'Trimisă', vizualizata: 'Vizualizată', acceptata: 'Acceptată', respinsa: 'Respinsă',
@@ -39,6 +38,13 @@ interface QuoteItem {
   item_type: string;
 }
 
+const emptyForm = {
+  client_name: '', title: '', lead_id: '', status: 'draft',
+  discount_percent: '', discount_amount: '', notes: '', valid_until: '',
+};
+
+const emptyItem: QuoteItem = { name: '', description: '', quantity: 1, unit_price: 0, item_type: 'pachet' };
+
 export default function QuotesPage() {
   const { workspaceId } = useWorkspace();
   const [quotes, setQuotes] = useState<any[]>([]);
@@ -46,14 +52,10 @@ export default function QuotesPage() {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [leads, setLeads] = useState<any[]>([]);
+  const [editingQuoteId, setEditingQuoteId] = useState<string | null>(null);
 
-  const [form, setForm] = useState({
-    client_name: '', title: '', lead_id: '', status: 'draft',
-    discount_percent: '', discount_amount: '', notes: '', valid_until: '',
-  });
-  const [items, setItems] = useState<QuoteItem[]>([
-    { name: '', description: '', quantity: 1, unit_price: 0, item_type: 'pachet' },
-  ]);
+  const [form, setForm] = useState({ ...emptyForm });
+  const [items, setItems] = useState<QuoteItem[]>([{ ...emptyItem }]);
 
   const set = (k: string, v: string) => setForm(p => ({ ...p, [k]: v }));
 
@@ -70,7 +72,38 @@ export default function QuotesPage() {
 
   useEffect(() => { fetchData(); }, [workspaceId]);
 
-  const addItem = () => setItems(prev => [...prev, { name: '', description: '', quantity: 1, unit_price: 0, item_type: 'extra' }]);
+  const openNew = () => {
+    setEditingQuoteId(null);
+    setForm({ ...emptyForm });
+    setItems([{ ...emptyItem }]);
+    setOpen(true);
+  };
+
+  const openEdit = (quote: any) => {
+    setEditingQuoteId(quote.id);
+    setForm({
+      client_name: quote.client_name || '',
+      title: quote.title || '',
+      lead_id: quote.lead_id || '',
+      status: quote.status || 'draft',
+      discount_percent: quote.discount_percent ? String(quote.discount_percent) : '',
+      discount_amount: quote.discount_amount ? String(quote.discount_amount) : '',
+      notes: quote.notes || '',
+      valid_until: quote.valid_until || '',
+    });
+    const qItems = (quote.quote_items || []).map((i: any) => ({
+      id: i.id,
+      name: i.name || '',
+      description: i.description || '',
+      quantity: i.quantity || 1,
+      unit_price: Number(i.unit_price) || 0,
+      item_type: i.item_type || 'pachet',
+    }));
+    setItems(qItems.length > 0 ? qItems : [{ ...emptyItem }]);
+    setOpen(true);
+  };
+
+  const addItem = () => setItems(prev => [...prev, { ...emptyItem, item_type: 'extra' }]);
   const removeItem = (idx: number) => setItems(prev => prev.filter((_, i) => i !== idx));
   const updateItem = (idx: number, field: string, value: any) => {
     setItems(prev => prev.map((item, i) => i === idx ? { ...item, [field]: value } : item));
@@ -86,7 +119,7 @@ export default function QuotesPage() {
     if (items.every(i => !i.name)) { toast.error('Adaugă cel puțin un element în ofertă'); return; }
     setSaving(true);
 
-    const { data: quote, error } = await supabase.from('quotes').insert({
+    const quoteData = {
       workspace_id: workspaceId,
       client_name: form.client_name,
       title: form.title,
@@ -96,21 +129,37 @@ export default function QuotesPage() {
       discount_amount: discountAmt,
       notes: form.notes,
       valid_until: form.valid_until || null,
-    }).select().single();
+    };
 
-    if (error || !quote) { setSaving(false); toast.error(error?.message || 'Eroare'); return; }
+    let quoteId: string;
+
+    if (editingQuoteId) {
+      // Update existing quote
+      const { error } = await supabase.from('quotes').update(quoteData).eq('id', editingQuoteId);
+      if (error) { setSaving(false); toast.error(error.message); return; }
+      quoteId = editingQuoteId;
+
+      // Delete old items and re-insert
+      await supabase.from('quote_items').delete().eq('quote_id', quoteId);
+    } else {
+      // Create new quote
+      const { data: quote, error } = await supabase.from('quotes').insert(quoteData).select().single();
+      if (error || !quote) { setSaving(false); toast.error(error?.message || 'Eroare'); return; }
+      quoteId = quote.id;
+    }
 
     const validItems = items.filter(i => i.name);
     if (validItems.length > 0) {
       await supabase.from('quote_items').insert(
-        validItems.map(i => ({ quote_id: quote.id, name: i.name, description: i.description, quantity: i.quantity, unit_price: i.unit_price, item_type: i.item_type }))
+        validItems.map(i => ({ quote_id: quoteId, name: i.name, description: i.description, quantity: i.quantity, unit_price: i.unit_price, item_type: i.item_type }))
       );
     }
 
     setSaving(false);
-    toast.success('Ofertă creată!');
-    setForm({ client_name: '', title: '', lead_id: '', status: 'draft', discount_percent: '', discount_amount: '', notes: '', valid_until: '' });
-    setItems([{ name: '', description: '', quantity: 1, unit_price: 0, item_type: 'pachet' }]);
+    toast.success(editingQuoteId ? 'Ofertă actualizată!' : 'Ofertă creată!');
+    setForm({ ...emptyForm });
+    setItems([{ ...emptyItem }]);
+    setEditingQuoteId(null);
     setOpen(false);
     fetchData();
   };
@@ -157,13 +206,13 @@ export default function QuotesPage() {
           <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Oferte</h1>
           <p className="text-sm text-muted-foreground mt-0.5">{quotes.length} oferte</p>
         </div>
-        <Button size="sm" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1.5" />Ofertă nouă</Button>
+        <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />Ofertă nouă</Button>
       </div>
 
       {/* Quote Builder Dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditingQuoteId(null); }}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Ofertă nouă</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingQuoteId ? 'Editează oferta' : 'Ofertă nouă'}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Client *</Label><Input className="mt-1" value={form.client_name} onChange={e => set('client_name', e.target.value)} placeholder="Maria & Andrei" /></div>
@@ -180,6 +229,16 @@ export default function QuotesPage() {
                 }}>
                   <SelectTrigger className="mt-1"><SelectValue placeholder="Selectează lead (opțional)" /></SelectTrigger>
                   <SelectContent>{leads.map(l => <SelectItem key={l.id} value={l.id}>{l.name}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+            )}
+
+            {editingQuoteId && (
+              <div>
+                <Label>Status</Label>
+                <Select value={form.status} onValueChange={v => set('status', v)}>
+                  <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
+                  <SelectContent>{Object.entries(quoteStatuses).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             )}
@@ -236,7 +295,7 @@ export default function QuotesPage() {
             <div><Label className="text-xs">Valabilitate ofertă</Label><Input type="date" className="mt-1 h-8 text-xs" value={form.valid_until} onChange={e => set('valid_until', e.target.value)} /></div>
             <div><Label className="text-xs">Notițe ofertă</Label><Textarea className="mt-1 text-xs" value={form.notes} onChange={e => set('notes', e.target.value)} rows={2} placeholder="Condiții speciale, informații adiționale..." /></div>
 
-            <Button onClick={handleSave} disabled={saving} className="w-full">{saving ? 'Se salvează...' : 'Salvează oferta'}</Button>
+            <Button onClick={handleSave} disabled={saving} className="w-full">{saving ? 'Se salvează...' : editingQuoteId ? 'Actualizează oferta' : 'Salvează oferta'}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -247,7 +306,7 @@ export default function QuotesPage() {
           <div className="h-16 w-16 rounded-2xl bg-secondary flex items-center justify-center mb-4"><FileText className="h-8 w-8 text-muted-foreground" /></div>
           <p className="text-muted-foreground text-sm mb-1">Nicio ofertă încă</p>
           <p className="text-muted-foreground/60 text-xs mb-4">Creează prima ofertă pentru un client</p>
-          <Button size="sm" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-1.5" />Ofertă nouă</Button>
+          <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />Ofertă nouă</Button>
         </div>
       ) : (
         <div className="space-y-2">
@@ -266,6 +325,7 @@ export default function QuotesPage() {
                 <div className="flex items-center justify-between mt-2">
                   <p className="text-sm font-bold">{getQuoteTotal(q).toLocaleString()} RON</p>
                   <div className="flex items-center gap-1">
+                    <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => openEdit(q)}><Pencil className="h-3.5 w-3.5 mr-1" />Editează</Button>
                     <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => copyQuote(q)}><Copy className="h-3.5 w-3.5 mr-1" />Copiază</Button>
                     <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => {
                       const text = generateText(q);
