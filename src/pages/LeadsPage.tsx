@@ -9,15 +9,16 @@ import { Plus, Search, Phone, MessageSquare, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
+import { normalizePhone, buildWhatsAppLink } from '@/lib/messaging';
 
 const statusFilters: { label: string; value: LeadStatus | 'all' }[] = [
-  { label: 'Toate', value: 'all' },
-  { label: 'Nou', value: 'nou' },
-  { label: 'Contactat', value: 'contactat' },
-  { label: 'Ofertat', value: 'ofertat' },
+  { label: 'All', value: 'all' },
+  { label: 'New', value: 'nou' },
+  { label: 'Contacted', value: 'contactat' },
+  { label: 'Quoted', value: 'ofertat' },
   { label: 'Follow-up', value: 'follow_up' },
-  { label: 'Negociere', value: 'negociere' },
-  { label: 'Confirmat', value: 'confirmat' },
+  { label: 'Negotiation', value: 'negociere' },
+  { label: 'Confirmed', value: 'confirmat' },
 ];
 
 export default function LeadsPage() {
@@ -30,16 +31,10 @@ export default function LeadsPage() {
 
   useEffect(() => {
     if (!workspaceId) return;
-    const fetch = async () => {
-      const { data } = await supabase
-        .from('leads')
-        .select('*')
-        .eq('workspace_id', workspaceId)
-        .order('created_at', { ascending: false });
+    supabase.from('leads').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }).then(({ data }) => {
       setLeads(data || []);
       setLoading(false);
-    };
-    fetch();
+    });
   }, [workspaceId]);
 
   const filtered = leads.filter((l) => {
@@ -62,17 +57,17 @@ export default function LeadsPage() {
     <div className="p-4 lg:p-8 animate-fade-in">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Lead-uri</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{leads.length} lead-uri totale</p>
+          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Leads</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{leads.length} total leads</p>
         </div>
         <Link to="/leads/new">
-          <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Lead nou</Button>
+          <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Lead</Button>
         </Link>
       </div>
 
       <div className="relative mb-4">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input placeholder="Caută lead-uri..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+        <Input placeholder="Search leads..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
       </div>
 
       <div className="flex gap-1.5 overflow-x-auto pb-3 mb-4 scrollbar-none">
@@ -117,7 +112,7 @@ export default function LeadsPage() {
                     </Button>
                   )}
                   {lead.phone && (
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); window.open(`https://wa.me/${lead.phone.replace(/\s/g, '')}`); }}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={(e) => { e.stopPropagation(); window.open(buildWhatsAppLink(lead.phone)); }}>
                       <MessageSquare className="h-3.5 w-3.5" />
                     </Button>
                   )}
@@ -129,9 +124,9 @@ export default function LeadsPage() {
         ))}
         {filtered.length === 0 && (
           <div className="text-center py-16">
-            <p className="text-muted-foreground text-sm">Niciun lead găsit</p>
+            <p className="text-muted-foreground text-sm">No leads found</p>
             <Link to="/leads/new">
-              <Button size="sm" variant="secondary" className="mt-3"><Plus className="h-4 w-4 mr-1.5" />Adaugă primul lead</Button>
+              <Button size="sm" variant="secondary" className="mt-3"><Plus className="h-4 w-4 mr-1.5" />Add first lead</Button>
             </Link>
           </div>
         )}
