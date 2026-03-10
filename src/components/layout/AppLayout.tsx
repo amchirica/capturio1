@@ -18,25 +18,25 @@ const premiumModules = ['/followups', '/quotes', '/calendar', '/projects', '/tas
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', premium: false },
-  { label: 'Lead-uri', icon: UserPlus, href: '/leads', premium: false },
-  { label: 'Clienți', icon: Users, href: '/clients', premium: false },
+  { label: 'Leads', icon: UserPlus, href: '/leads', premium: false },
+  { label: 'Clients', icon: Users, href: '/clients', premium: false },
   { label: 'Follow-up', icon: Bell, href: '/followups', premium: true },
-  { label: 'Oferte', icon: FileText, href: '/quotes', premium: true },
+  { label: 'Quotes', icon: FileText, href: '/quotes', premium: true },
   { label: 'Calendar', icon: CalIcon, href: '/calendar', premium: true },
-  { label: 'Proiecte', icon: FolderKanban, href: '/projects', premium: true },
-  { label: 'Taskuri', icon: CheckSquare, href: '/tasks', premium: true },
-  { label: 'Echipament', icon: Camera, href: '/equipment', premium: true },
-  { label: 'Echipă', icon: UsersRound, href: '/team', premium: true },
-  { label: 'Plăți', icon: CreditCard, href: '/payments', premium: true },
-  { label: 'Contracte', icon: FileSignature, href: '/contracts', premium: true },
+  { label: 'Projects', icon: FolderKanban, href: '/projects', premium: true },
+  { label: 'Tasks', icon: CheckSquare, href: '/tasks', premium: true },
+  { label: 'Equipment', icon: Camera, href: '/equipment', premium: true },
+  { label: 'Team', icon: UsersRound, href: '/team', premium: true },
+  { label: 'Payments', icon: CreditCard, href: '/payments', premium: true },
+  { label: 'Contracts', icon: FileSignature, href: '/contracts', premium: true },
   { label: 'Templates', icon: Copy, href: '/templates', premium: true },
 ];
 
 const bottomNav = [
-  { label: 'Acasă', icon: Home, href: '/dashboard' },
-  { label: 'Lead-uri', icon: UserPlus, href: '/leads' },
+  { label: 'Home', icon: Home, href: '/dashboard' },
+  { label: 'Leads', icon: UserPlus, href: '/leads' },
   { label: 'Calendar', icon: CalIcon, href: '/calendar' },
-  { label: 'Proiecte', icon: FolderKanban, href: '/projects' },
+  { label: 'Projects', icon: FolderKanban, href: '/projects' },
 ];
 
 export function AppLayout({ children }: { children: ReactNode }) {
@@ -57,7 +57,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   if (!user) return <Navigate to="/login" replace />;
 
-  // Route guard: paywall redirect
   const allowedWhenLocked = ['/paywall', '/settings/billing', '/settings/profile', '/settings/studio'];
   const isAllowedRoute = allowedWhenLocked.some(r => location.pathname.startsWith(r));
   if (accessLevel === 'paywall' && !isAllowedRoute) {
@@ -71,27 +70,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
     item.premium && !isPremium;
 
   const handleNavClick = (item: { premium: boolean; href: string }) => {
-    if (isLocked(item)) {
-      navigate('/paywall');
-      return;
-    }
+    if (isLocked(item)) { navigate('/paywall'); return; }
     navigate(item.href);
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
+  const handleLogout = async () => { await logout(); navigate('/login'); };
 
   const trialPriceText = pricing.isPromo2026Active
-    ? `Activează Premium la ${formatPrice(pricing.monthlyPrice)}/lună (promo 2026)`
-    : `Activează Premium la ${formatPrice(pricing.monthlyPrice)}/lună`;
+    ? `Activate Premium at ${formatPrice(pricing.monthlyPrice)}/mo (promo 2026)`
+    : `Activate Premium at ${formatPrice(pricing.monthlyPrice)}/mo`;
 
   const trialBanner = isTrialing && trialDaysLeft > 0 && (
     <div className="bg-primary/10 border-b border-primary/20 px-4 py-2 flex items-center justify-between text-sm">
       <span className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-primary" />
-        <span>Trial Premium activ — <strong>{trialDaysLeft} {trialDaysLeft === 1 ? 'zi rămasă' : 'zile rămase'}</strong></span>
+        <span>Premium trial active — <strong>{trialDaysLeft} {trialDaysLeft === 1 ? 'day left' : 'days left'}</strong></span>
       </span>
       <Button size="sm" variant="default" className="h-7 text-xs" onClick={() => navigate('/settings/billing')}>
         {trialPriceText}
@@ -101,16 +94,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   const pastDueBanner = subscriptionStatus === 'past_due' && (
     <div className="bg-destructive/10 border-b border-destructive/20 px-4 py-2 flex items-center justify-between text-sm">
-      <span className="text-destructive">Plata a eșuat, te rugăm să actualizezi metoda de plată</span>
+      <span className="text-destructive">Payment failed, please update your payment method</span>
       <Button size="sm" variant="destructive" className="h-7 text-xs" onClick={() => navigate('/settings/billing')}>
-        Actualizează
+        Update
       </Button>
     </div>
   );
 
   return (
     <div className="flex h-screen bg-background">
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-[260px] flex-col border-r border-border bg-sidebar shrink-0">
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-border">
           <Logo size={28} />
@@ -123,9 +115,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
               onClick={() => handleNavClick(item)}
               className={cn(
                 'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors w-full text-left',
-                isActive(item.href)
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-sidebar-foreground hover:bg-secondary hover:text-foreground',
+                isActive(item.href) ? 'bg-accent text-accent-foreground' : 'text-sidebar-foreground hover:bg-secondary hover:text-foreground',
                 isLocked(item) && 'opacity-60'
               )}
             >
@@ -140,25 +130,22 @@ export function AppLayout({ children }: { children: ReactNode }) {
             to="/settings/profile"
             className={cn(
               'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-              isActive('/settings')
-                ? 'bg-accent text-accent-foreground'
-                : 'text-sidebar-foreground hover:bg-secondary hover:text-foreground'
+              isActive('/settings') ? 'bg-accent text-accent-foreground' : 'text-sidebar-foreground hover:bg-secondary hover:text-foreground'
             )}
           >
             <Settings className="h-5 w-5" />
-            Setări
+            Settings
           </Link>
           <button
             onClick={handleLogout}
             className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-sidebar-foreground hover:bg-secondary hover:text-foreground w-full transition-colors"
           >
             <LogOut className="h-5 w-5" />
-            Ieși din cont
+            Log out
           </button>
         </div>
       </aside>
 
-      {/* Main */}
       <main className="flex-1 flex flex-col min-h-0 min-w-0">
         <header className="lg:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar shrink-0">
           <div className="flex items-center gap-2">
@@ -176,7 +163,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className="flex-1 overflow-y-auto pb-20 lg:pb-0">{children}</div>
       </main>
 
-      {/* Mobile bottom nav */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-sidebar border-t border-border flex items-center justify-around px-1 py-1.5 z-50">
         {bottomNav.map((item) => {
           const navItem = navItems.find(n => n.href === item.href);
@@ -184,10 +170,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           return (
             <button
               key={item.href}
-              onClick={() => {
-                if (locked) navigate('/paywall');
-                else navigate(item.href);
-              }}
+              onClick={() => { if (locked) navigate('/paywall'); else navigate(item.href); }}
               className={cn(
                 'flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[11px] font-medium transition-colors min-w-[52px]',
                 isActive(item.href) ? 'text-primary' : 'text-muted-foreground',
@@ -203,7 +186,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <SheetTrigger asChild>
             <button className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-lg text-[11px] font-medium text-muted-foreground min-w-[52px]">
               <Menu className="h-5 w-5" />
-              Meniu
+              Menu
             </button>
           </SheetTrigger>
           <SheetContent side="bottom" className="bg-card border-border rounded-t-2xl pb-8">
@@ -213,11 +196,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 .map((item) => (
                   <button
                     key={item.href}
-                    onClick={() => {
-                      setMoreOpen(false);
-                      if (isLocked(item)) navigate('/paywall');
-                      else navigate(item.href);
-                    }}
+                    onClick={() => { setMoreOpen(false); if (isLocked(item)) navigate('/paywall'); else navigate(item.href); }}
                     className={cn(
                       'flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium transition-colors relative',
                       isActive(item.href) ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-secondary',
@@ -235,14 +214,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium text-muted-foreground hover:bg-secondary"
               >
                 <Settings className="h-5 w-5" />
-                Setări
+                Settings
               </Link>
               <button
                 onClick={() => { setMoreOpen(false); handleLogout(); }}
                 className="flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium text-muted-foreground hover:bg-secondary"
               >
                 <LogOut className="h-5 w-5" />
-                Ieși
+                Log out
               </button>
             </div>
           </SheetContent>

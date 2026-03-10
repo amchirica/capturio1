@@ -23,7 +23,7 @@ export default function LoginPage() {
       await login(email, password);
       navigate('/dashboard');
     } catch (err: any) {
-      toast.error(err.message || 'Eroare la autentificare');
+      toast.error(err.message || 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -36,25 +36,25 @@ export default function LoginPage() {
           <div className="flex items-center justify-center gap-2 mb-3">
             <Logo size={40} />
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Bine ai venit în Kapturio Copilot</h1>
-          <p className="text-sm text-muted-foreground mt-1.5">Intră în contul tău de studio</p>
+          <h1 className="text-2xl font-bold tracking-tight">Welcome to Kapturio Copilot</h1>
+          <p className="text-sm text-muted-foreground mt-1.5">Sign in to your studio account</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@studio.ro" required className="mt-1.5" />
+            <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="email@studio.com" required className="mt-1.5" />
           </div>
           <div>
-            <Label htmlFor="password">Parolă</Label>
+            <Label htmlFor="password">Password</Label>
             <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required className="mt-1.5" />
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? 'Se conectează...' : 'Intră în cont'}
+            {loading ? 'Signing in...' : 'Sign in'}
           </Button>
         </form>
         <p className="text-center text-sm text-muted-foreground mt-6">
-          Nu ai cont?{' '}
-          <Link to="/signup" className="text-primary hover:underline font-medium">Creează cont</Link>
+          Don't have an account?{' '}
+          <Link to="/signup" className="text-primary hover:underline font-medium">Create account</Link>
         </p>
       </div>
     </div>

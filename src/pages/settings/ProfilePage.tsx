@@ -25,19 +25,19 @@ export default function ProfilePage() {
     const { error } = await supabase.from('profiles').update({ name: profile.name, phone: profile.phone }).eq('user_id', user.id);
     setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success('Profil actualizat!');
+    toast.success('Profile updated!');
   };
 
   return (
     <div className="p-4 lg:p-8 animate-fade-in">
-      <h1 className="text-xl lg:text-2xl font-bold tracking-tight mb-1">Profil</h1>
-      <p className="text-sm text-muted-foreground mb-6">Informațiile contului tău</p>
+      <h1 className="text-xl lg:text-2xl font-bold tracking-tight mb-1">Profile</h1>
+      <p className="text-sm text-muted-foreground mb-6">Your account information</p>
       <Card className="max-w-lg">
         <CardContent className="p-4 space-y-4">
-          <div><Label>Nume</Label><Input value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} className="mt-1.5" /></div>
+          <div><Label>Name</Label><Input value={profile.name} onChange={e => setProfile(p => ({ ...p, name: e.target.value }))} className="mt-1.5" /></div>
           <div><Label>Email</Label><Input value={profile.email} disabled className="mt-1.5" /></div>
-          <div><Label>Telefon</Label><Input value={profile.phone} onChange={e => setProfile(p => ({ ...p, phone: e.target.value }))} placeholder="+40 7xx xxx xxx" className="mt-1.5" /></div>
-          <Button onClick={handleSave} disabled={saving}>{saving ? 'Se salvează...' : 'Salvează'}</Button>
+          <div><Label>Phone</Label><Input value={profile.phone} onChange={e => setProfile(p => ({ ...p, phone: e.target.value }))} placeholder="+40 7xx xxx xxx" className="mt-1.5" /></div>
+          <Button onClick={handleSave} disabled={saving}>{saving ? 'Saving...' : 'Save'}</Button>
         </CardContent>
       </Card>
     </div>

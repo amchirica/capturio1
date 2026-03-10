@@ -55,12 +55,12 @@ export default function DashboardPage() {
   const pendingAdvances = payments.filter(p => p.status !== 'achitat').reduce((s, p) => s + Number(p.advance_required || 0) - Number(p.advance_paid || 0), 0);
 
   const metrics = [
-    { label: 'Lead-uri noi (7 zile)', value: String(newLeads7), icon: UserPlus, href: '/leads', color: 'text-info' },
-    { label: 'Follow-up restante', value: String(followUpOverdue), icon: Bell, href: '/followups', color: 'text-primary' },
-    { label: 'Proiecte confirmate', value: String(confirmed), icon: FolderKanban, href: '/projects', color: 'text-success' },
-    { label: 'De livrat', value: String(toDeliver), icon: Clock, href: '/projects', color: 'text-warning' },
-    { label: 'Valoare pipeline', value: `${pipelineValue.toLocaleString()} RON`, icon: TrendingUp, href: '/leads', color: 'text-primary' },
-    { label: 'Avansuri în așteptare', value: `${pendingAdvances.toLocaleString()} RON`, icon: CreditCard, href: '/payments', color: 'text-warning' },
+    { label: 'New leads (7 days)', value: String(newLeads7), icon: UserPlus, href: '/leads', color: 'text-info' },
+    { label: 'Overdue follow-ups', value: String(followUpOverdue), icon: Bell, href: '/followups', color: 'text-primary' },
+    { label: 'Confirmed projects', value: String(confirmed), icon: FolderKanban, href: '/projects', color: 'text-success' },
+    { label: 'To deliver', value: String(toDeliver), icon: Clock, href: '/projects', color: 'text-warning' },
+    { label: 'Pipeline value', value: `${pipelineValue.toLocaleString()} RON`, icon: TrendingUp, href: '/leads', color: 'text-primary' },
+    { label: 'Pending advances', value: `${pendingAdvances.toLocaleString()} RON`, icon: CreditCard, href: '/payments', color: 'text-warning' },
   ];
 
   const recentLeads = leads.slice(0, 4);
@@ -69,10 +69,10 @@ export default function DashboardPage() {
     <div className="p-4 lg:p-8 animate-fade-in">
       <div className="mb-6">
         <h1 className="text-xl lg:text-2xl font-bold tracking-tight">
-          Salut, {user?.name} 👋
+          Hi, {user?.name} 👋
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Tot business-ul tău foto-video, într-un singur loc.
+          Your entire photo-video business, in one place.
         </p>
       </div>
 
@@ -93,21 +93,21 @@ export default function DashboardPage() {
       </div>
 
       <div className="mb-8">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Acțiuni rapide</h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Quick Actions</h2>
         <div className="flex flex-wrap gap-2">
-          <Link to="/leads/new"><Button size="sm" variant="secondary"><Plus className="h-4 w-4 mr-1.5" />Lead nou</Button></Link>
+          <Link to="/leads/new"><Button size="sm" variant="secondary"><Plus className="h-4 w-4 mr-1.5" />New Lead</Button></Link>
           <Link to="/followups"><Button size="sm" variant="secondary"><Bell className="h-4 w-4 mr-1.5" />Follow-ups</Button></Link>
           <Link to="/calendar"><Button size="sm" variant="secondary"><Calendar className="h-4 w-4 mr-1.5" />Calendar</Button></Link>
-          <Link to="/tasks"><Button size="sm" variant="secondary"><CheckSquare className="h-4 w-4 mr-1.5" />Taskuri</Button></Link>
-          <Link to="/equipment"><Button size="sm" variant="secondary"><Camera className="h-4 w-4 mr-1.5" />Echipament</Button></Link>
+          <Link to="/tasks"><Button size="sm" variant="secondary"><CheckSquare className="h-4 w-4 mr-1.5" />Tasks</Button></Link>
+          <Link to="/equipment"><Button size="sm" variant="secondary"><Camera className="h-4 w-4 mr-1.5" />Equipment</Button></Link>
         </div>
       </div>
 
       <div className="mb-8">
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Lead-uri recente</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Recent Leads</h2>
           <Link to="/leads" className="text-xs text-primary hover:underline flex items-center gap-1">
-            Toate <ArrowRight className="h-3 w-3" />
+            View all <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
         {recentLeads.length === 0 ? (
@@ -115,9 +115,9 @@ export default function DashboardPage() {
             <div className="h-12 w-12 rounded-xl bg-secondary flex items-center justify-center mb-3">
               <UserPlus className="h-6 w-6 text-muted-foreground" />
             </div>
-            <p className="text-sm text-muted-foreground">Niciun lead încă</p>
+            <p className="text-sm text-muted-foreground">No leads yet</p>
             <Link to="/leads/new">
-              <Button size="sm" variant="secondary" className="mt-3"><Plus className="h-4 w-4 mr-1.5" />Adaugă primul lead</Button>
+              <Button size="sm" variant="secondary" className="mt-3"><Plus className="h-4 w-4 mr-1.5" />Add first lead</Button>
             </Link>
           </div>
         ) : (
@@ -129,7 +129,7 @@ export default function DashboardPage() {
                     <div className="min-w-0">
                       <p className="font-medium text-sm truncate">{lead.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {categoryLabels[lead.category as keyof typeof categoryLabels] || lead.category} · {lead.city || 'Fără oraș'}
+                        {categoryLabels[lead.category as keyof typeof categoryLabels] || lead.category} · {lead.city || 'No city'}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">

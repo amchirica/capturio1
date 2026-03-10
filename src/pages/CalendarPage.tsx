@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -7,8 +7,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { categoryLabels } from '@/lib/mock-data';
 
-const DAYS = ['Lun', 'Mar', 'Mie', 'Joi', 'Vin', 'Sâm', 'Dum'];
-const MONTHS = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function getDaysInMonth(year: number, month: number) { return new Date(year, month + 1, 0).getDate(); }
 function getFirstDayOfMonth(year: number, month: number) { const d = new Date(year, month, 1).getDay(); return d === 0 ? 6 : d - 1; }
@@ -36,12 +36,9 @@ export default function CalendarPage() {
   const getEventsForDay = (day: number) => {
     const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     return leads.filter(l => l.project_date === dateStr).map(l => ({
-      id: l.id,
-      name: l.name,
+      id: l.id, name: l.name,
       category: categoryLabels[l.category as keyof typeof categoryLabels] || l.category,
-      status: l.status,
-      phone: l.phone,
-      location: l.location,
+      status: l.status, phone: l.phone, location: l.location,
       color: l.status === 'confirmat' ? 'bg-success' : l.status === 'ofertat' ? 'bg-warning' : 'bg-primary',
     }));
   };
@@ -69,11 +66,7 @@ export default function CalendarPage() {
           const isToday = isCurrentMonth && now.getDate() === day;
           const dayEvents = getEventsForDay(day);
           return (
-            <div
-              key={day}
-              className={cn('bg-background min-h-[72px] lg:min-h-[100px] p-1.5 relative cursor-pointer hover:bg-accent/20 transition-colors', isToday && 'bg-accent/30')}
-              onClick={() => setSelectedDay(day)}
-            >
+            <div key={day} className={cn('bg-background min-h-[72px] lg:min-h-[100px] p-1.5 relative cursor-pointer hover:bg-accent/20 transition-colors', isToday && 'bg-accent/30')} onClick={() => setSelectedDay(day)}>
               <span className={cn('text-xs font-medium inline-flex items-center justify-center h-6 w-6 rounded-full', isToday && 'bg-primary text-primary-foreground')}>{day}</span>
               <div className="mt-0.5 space-y-0.5">
                 {dayEvents.map((ev, idx) => (
@@ -89,11 +82,9 @@ export default function CalendarPage() {
 
       <Dialog open={selectedDay !== null} onOpenChange={(o) => !o && setSelectedDay(null)}>
         <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{selectedDateStr}</DialogTitle>
-          </DialogHeader>
+          <DialogHeader><DialogTitle>{selectedDateStr}</DialogTitle></DialogHeader>
           {selectedEvents.length === 0 ? (
-            <p className="text-sm text-muted-foreground py-4 text-center">Niciun eveniment în această zi.</p>
+            <p className="text-sm text-muted-foreground py-4 text-center">No events on this day.</p>
           ) : (
             <div className="space-y-3">
               {selectedEvents.map(ev => (

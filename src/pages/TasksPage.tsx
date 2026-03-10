@@ -6,7 +6,6 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { CheckSquare, Plus, Trash2, Edit2, Circle, CheckCircle2, Clock } from 'lucide-react';
@@ -16,8 +15,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
 import { format } from 'date-fns';
 
-const taskStatuses: Record<string, string> = { todo: 'De făcut', in_progress: 'În lucru', done: 'Finalizat' };
-const taskPriorities: Record<string, string> = { low: 'Scăzută', normal: 'Normală', high: 'Urgentă' };
+const taskStatuses: Record<string, string> = { todo: 'To Do', in_progress: 'In Progress', done: 'Done' };
+const taskPriorities: Record<string, string> = { low: 'Low', normal: 'Normal', high: 'Urgent' };
 const priorityColors: Record<string, string> = { low: 'text-muted-foreground', normal: 'text-info', high: 'text-destructive' };
 const statusIcons: Record<string, typeof Circle> = { todo: Circle, in_progress: Clock, done: CheckCircle2 };
 
@@ -42,9 +41,7 @@ export default function TasksPage() {
       supabase.from('tasks').select('*').eq('workspace_id', workspaceId).order('created_at', { ascending: false }),
       supabase.from('projects').select('id, name').eq('workspace_id', workspaceId).order('name'),
     ]);
-    setItems(tasks || []);
-    setProjects(proj || []);
-    setLoading(false);
+    setItems(tasks || []); setProjects(proj || []); setLoading(false);
   };
 
   useEffect(() => { fetchData(); }, [workspaceId]);
@@ -57,18 +54,17 @@ export default function TasksPage() {
   };
 
   const handleSave = async () => {
-    if (!workspaceId || !form.title) { toast.error('Titlul este obligatoriu'); return; }
+    if (!workspaceId || !form.title) { toast.error('Title is required'); return; }
     setSaving(true);
     const payload = { workspace_id: workspaceId, title: form.title, description: form.description, status: form.status, priority: form.priority, assigned_to: form.assigned_to, due_date: form.due_date || null, project_id: form.project_id || null };
-
     if (editItem) {
       const { error } = await supabase.from('tasks').update(payload).eq('id', editItem.id);
       if (error) { toast.error(error.message); setSaving(false); return; }
-      toast.success('Task actualizat!');
+      toast.success('Task updated!');
     } else {
       const { error } = await supabase.from('tasks').insert(payload);
       if (error) { toast.error(error.message); setSaving(false); return; }
-      toast.success('Task creat!');
+      toast.success('Task created!');
     }
     setSaving(false); setOpen(false); fetchData();
   };
@@ -82,7 +78,7 @@ export default function TasksPage() {
   const handleDelete = async (id: string) => {
     const { error } = await supabase.from('tasks').delete().eq('id', id);
     if (error) { toast.error(error.message); return; }
-    toast.success('Task șters'); fetchData();
+    toast.success('Task deleted'); fetchData();
   };
 
   const filtered = filter === 'all' ? items : items.filter(i => i.status === filter);
@@ -94,15 +90,14 @@ export default function TasksPage() {
     <div className="p-4 lg:p-8 animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Taskuri</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{items.length} taskuri</p>
+          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Tasks</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">{items.length} tasks</p>
         </div>
-        <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />Task nou</Button>
+        <Button size="sm" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />New Task</Button>
       </div>
 
-      {/* Filters */}
       <div className="flex gap-1.5 mb-4 overflow-x-auto">
-        {[['all', 'Toate'], ['todo', 'De făcut'], ['in_progress', 'În lucru'], ['done', 'Finalizate']].map(([k, label]) => (
+        {[['all', 'All'], ['todo', 'To Do'], ['in_progress', 'In Progress'], ['done', 'Done']].map(([k, label]) => (
           <Button key={k} variant={filter === k ? 'default' : 'secondary'} size="sm" className="text-xs shrink-0" onClick={() => setFilter(k)}>
             {label} ({counts[k as keyof typeof counts]})
           </Button>
@@ -111,10 +106,10 @@ export default function TasksPage() {
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle>{editItem ? 'Editează task' : 'Task nou'}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editItem ? 'Edit Task' : 'New Task'}</DialogTitle></DialogHeader>
           <div className="space-y-3">
-            <div><Label>Titlu *</Label><Input className="mt-1" value={form.title} onChange={e => set('title', e.target.value)} placeholder="ex: Editare album nuntă" /></div>
-            <div><Label>Descriere</Label><Textarea className="mt-1" value={form.description} onChange={e => set('description', e.target.value)} rows={2} /></div>
+            <div><Label>Title *</Label><Input className="mt-1" value={form.title} onChange={e => set('title', e.target.value)} placeholder="e.g. Edit wedding album" /></div>
+            <div><Label>Description</Label><Textarea className="mt-1" value={form.description} onChange={e => set('description', e.target.value)} rows={2} /></div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label>Status</Label>
                 <Select value={form.status} onValueChange={v => set('status', v)}>
@@ -122,7 +117,7 @@ export default function TasksPage() {
                   <SelectContent>{Object.entries(taskStatuses).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div><Label>Prioritate</Label>
+              <div><Label>Priority</Label>
                 <Select value={form.priority} onValueChange={v => set('priority', v)}>
                   <SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(taskPriorities).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
@@ -130,19 +125,16 @@ export default function TasksPage() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Asignat la</Label><Input className="mt-1" value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} placeholder="Nume" /></div>
+              <div><Label>Assigned to</Label><Input className="mt-1" value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} placeholder="Name" /></div>
               <div><Label>Deadline</Label><Input type="date" className="mt-1" value={form.due_date} onChange={e => set('due_date', e.target.value)} /></div>
             </div>
-            <div><Label>Proiect asociat</Label>
+            <div><Label>Linked project</Label>
               <Select value={form.project_id} onValueChange={v => set('project_id', v === 'none' ? '' : v)}>
-                <SelectTrigger className="mt-1"><SelectValue placeholder="Fără" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Fără</SelectItem>
-                  {projects.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
-                </SelectContent>
+                <SelectTrigger className="mt-1"><SelectValue placeholder="None" /></SelectTrigger>
+                <SelectContent><SelectItem value="none">None</SelectItem>{projects.map(p => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
               </Select>
             </div>
-            <Button onClick={handleSave} disabled={saving} className="w-full">{saving ? 'Se salvează...' : editItem ? 'Actualizează' : 'Creează task'}</Button>
+            <Button onClick={handleSave} disabled={saving} className="w-full">{saving ? 'Saving...' : editItem ? 'Update' : 'Create task'}</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -150,8 +142,8 @@ export default function TasksPage() {
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="h-16 w-16 rounded-2xl bg-secondary flex items-center justify-center mb-4"><CheckSquare className="h-8 w-8 text-muted-foreground" /></div>
-          <p className="text-muted-foreground text-sm mb-1">{filter === 'all' ? 'Niciun task încă' : 'Niciun task cu acest status'}</p>
-          {filter === 'all' && <Button size="sm" className="mt-3" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />Task nou</Button>}
+          <p className="text-muted-foreground text-sm mb-1">{filter === 'all' ? 'No tasks yet' : 'No tasks with this status'}</p>
+          {filter === 'all' && <Button size="sm" className="mt-3" onClick={openNew}><Plus className="h-4 w-4 mr-1.5" />New Task</Button>}
         </div>
       ) : (
         <div className="space-y-1.5">
@@ -178,8 +170,8 @@ export default function TasksPage() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7 text-destructive"><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
                       <AlertDialogContent>
-                        <AlertDialogHeader><AlertDialogTitle>Șterge task-ul?</AlertDialogTitle><AlertDialogDescription>Ireversibil.</AlertDialogDescription></AlertDialogHeader>
-                        <AlertDialogFooter><AlertDialogCancel>Anulează</AlertDialogCancel><AlertDialogAction onClick={() => handleDelete(item.id)}>Șterge</AlertDialogAction></AlertDialogFooter>
+                        <AlertDialogHeader><AlertDialogTitle>Delete task?</AlertDialogTitle><AlertDialogDescription>This action is irreversible.</AlertDialogDescription></AlertDialogHeader>
+                        <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDelete(item.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>

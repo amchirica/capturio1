@@ -1,16 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Users, Plus, Phone, Mail } from 'lucide-react';
-import { toast } from 'sonner';
+import { Users, Phone, Mail } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
-import { statusLabels, statusColors, categoryLabels, LeadStatus } from '@/lib/mock-data';
-import { cn } from '@/lib/utils';
+import { categoryLabels } from '@/lib/mock-data';
 import { Link } from 'react-router-dom';
 
 export default function ClientsPage() {
@@ -32,16 +27,16 @@ export default function ClientsPage() {
     <div className="p-4 lg:p-8 animate-fade-in">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Clienți</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Lead-uri confirmate ({clients.length})</p>
+          <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Clients</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Confirmed leads ({clients.length})</p>
         </div>
       </div>
       {clients.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="h-16 w-16 rounded-2xl bg-secondary flex items-center justify-center mb-4"><Users className="h-8 w-8 text-muted-foreground" /></div>
-          <p className="text-muted-foreground text-sm mb-1">Niciun client confirmat încă</p>
-          <p className="text-muted-foreground/60 text-xs mb-4">Confirmă un lead pentru a-l transforma în client</p>
-          <Link to="/leads"><Button size="sm" variant="secondary"><Plus className="h-4 w-4 mr-1.5" />Vezi lead-uri</Button></Link>
+          <p className="text-muted-foreground text-sm mb-1">No confirmed clients yet</p>
+          <p className="text-muted-foreground/60 text-xs mb-4">Confirm a lead to turn them into a client</p>
+          <Link to="/leads"><Button size="sm" variant="secondary">View leads</Button></Link>
         </div>
       ) : (
         <div className="space-y-2">
