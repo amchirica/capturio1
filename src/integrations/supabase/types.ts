@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          action_type: string
+          created_at: string
+          entity_id: string
+          entity_type: string
+          id: string
+          template_id: string | null
+          template_name: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Insert: {
+          action_type?: string
+          created_at?: string
+          entity_id: string
+          entity_type?: string
+          id?: string
+          template_id?: string | null
+          template_name?: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          template_id?: string | null
+          template_name?: string | null
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contracts: {
         Row: {
           client_email: string | null
@@ -699,9 +743,12 @@ export type Database = {
       }
       templates: {
         Row: {
+          category: string
+          channel: string
           content: string
           created_at: string
           id: string
+          is_default: boolean
           name: string
           type: string
           updated_at: string
@@ -709,9 +756,12 @@ export type Database = {
           workspace_id: string
         }
         Insert: {
+          category?: string
+          channel?: string
           content?: string
           created_at?: string
           id?: string
+          is_default?: boolean
           name: string
           type?: string
           updated_at?: string
@@ -719,9 +769,12 @@ export type Database = {
           workspace_id: string
         }
         Update: {
+          category?: string
+          channel?: string
           content?: string
           created_at?: string
           id?: string
+          is_default?: boolean
           name?: string
           type?: string
           updated_at?: string
