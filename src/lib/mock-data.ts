@@ -4,9 +4,9 @@ export type ProjectCategory = 'nunta' | 'botez' | 'corporate' | 'produs' | 'port
 export type ProjectFormat = 'foto' | 'video' | 'foto_video';
 
 export const statusLabels: Record<LeadStatus, string> = {
-  nou: 'Nou', contactat: 'Contactat', ofertat: 'Ofertat', follow_up: 'Follow-up',
-  negociere: 'Negociere', confirmat: 'Confirmat', in_desfasurare: 'În desfășurare',
-  livrat: 'Livrat', pierdut: 'Pierdut',
+  nou: 'New', contactat: 'Contacted', ofertat: 'Quoted', follow_up: 'Follow-up',
+  negociere: 'Negotiation', confirmat: 'Confirmed', in_desfasurare: 'In Progress',
+  livrat: 'Delivered', pierdut: 'Lost',
 };
 
 export const statusColors: Record<LeadStatus, string> = {
@@ -23,32 +23,32 @@ export const statusColors: Record<LeadStatus, string> = {
 
 export const sourceLabels: Record<LeadSource, string> = {
   instagram: 'Instagram', facebook: 'Facebook', google: 'Google',
-  recomandare: 'Recomandare', site: 'Website', altele: 'Altele',
+  recomandare: 'Referral', site: 'Website', altele: 'Other',
 };
 
 export const categoryLabels: Record<ProjectCategory, string> = {
-  nunta: 'Nuntă', botez: 'Botez', corporate: 'Corporate', produs: 'Produs',
-  portret: 'Portret', eveniment: 'Eveniment', content: 'Content', imobiliar: 'Imobiliar', altele: 'Altele',
+  nunta: 'Wedding', botez: 'Christening', corporate: 'Corporate', produs: 'Product',
+  portret: 'Portrait', eveniment: 'Event', content: 'Content', imobiliar: 'Real Estate', altele: 'Other',
 };
 
 export const formatLabels: Record<ProjectFormat, string> = {
-  foto: 'Foto', video: 'Video', foto_video: 'Foto + Video',
+  foto: 'Photo', video: 'Video', foto_video: 'Photo + Video',
 };
 
 export const equipmentCategories: Record<string, string> = {
-  camera: 'Cameră', obiectiv: 'Obiectiv', lumina: 'Lumină', audio: 'Audio',
-  gimbal: 'Gimbal', drona: 'Dronă', accesorii: 'Accesorii', storage: 'Storage',
+  camera: 'Camera', obiectiv: 'Lens', lumina: 'Light', audio: 'Audio',
+  gimbal: 'Gimbal', drona: 'Drone', accesorii: 'Accessories', storage: 'Storage',
 };
 
 export const equipmentStatuses: Record<string, string> = {
-  disponibil: 'Disponibil', rezervat: 'Rezervat', in_service: 'În service', indisponibil: 'Indisponibil',
+  disponibil: 'Available', rezervat: 'Reserved', in_service: 'In Service', indisponibil: 'Unavailable',
 };
 
 export const paymentStatuses: Record<string, string> = {
-  neachitat: 'Neachitat', partial: 'Parțial', achitat: 'Achitat', intarziat: 'Întârziat',
+  neachitat: 'Unpaid', partial: 'Partial', achitat: 'Paid', intarziat: 'Overdue',
 };
 
 export const teamRoles: Record<string, string> = {
-  fotograf: 'Fotograf', videograf: 'Videograf', editor: 'Editor',
+  fotograf: 'Photographer', videograf: 'Videographer', editor: 'Editor',
   second_shooter: 'Second Shooter', freelancer: 'Freelancer', owner: 'Owner',
 };
