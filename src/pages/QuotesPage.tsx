@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { FileText, Plus, Trash2, Copy, Pencil, MessageSquare } from 'lucide-react';
+import { FileText, Plus, Trash2, Copy, Pencil, MessageSquare, AlertTriangle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -15,7 +15,11 @@ import { useWorkspace } from '@/hooks/useWorkspace';
 import { SendMessageModal } from '@/components/SendMessageModal';
 
 const quoteStatuses: Record<string, string> = {
-  draft: 'Draft', trimisa: 'Sent', vizualizata: 'Viewed', acceptata: 'Accepted', respinsa: 'Rejected',
+  draft: 'Draft',
+  trimisa: 'Sent',
+  vizualizata: 'Viewed',
+  acceptata: 'Accepted',
+  respinsa: 'Rejected',
 };
 
 const quoteStatusColors: Record<string, string> = {
@@ -56,6 +60,8 @@ export default function QuotesPage() {
   const [editingQuoteId, setEditingQuoteId] = useState<string | null>(null);
   const [sendQuote, setSendQuote] = useState<any>(null);
   const [sendLead, setSendLead] = useState<any>(null);
+  const [deleteQuote, setDeleteQuote] = useState<any>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const [form, setForm] = useState({ ...emptyForm });
   const [items, setItems] = useState<QuoteItem[]>([{ ...emptyItem }]);
@@ -102,6 +108,32 @@ export default function QuotesPage() {
     const total = getQuoteTotal(quote);
     setSendQuote({ id: quote.id, title: quote.title, total, currency: quote.currency || 'RON' });
     setSendLead(lead);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteQuote || !workspaceId) return;
+    setDeleteLoading(true);
+    
+    // Delete quote items first (FK constraint)
+    const { error: itemsError } = await supabase.from('quote_items').delete().eq('quote_id', deleteQuote.id);
+    if (itemsError) {
+      setDeleteLoading(false);
+      toast.error('Failed to delete quote items: ' + itemsError.message);
+      return;
+    }
+    
+    // Delete the quote
+    const { error } = await supabase.from('quotes').delete().eq('id', deleteQuote.id).eq('workspace_id', workspaceId);
+    setDeleteLoading(false);
+    setDeleteQuote(null);
+    
+    if (error) {
+      toast.error('Failed to delete quote: ' + error.message);
+      return;
+    }
+    
+    toast.success('Quote deleted successfully');
+    fetchData();
   };
 
   const addItem = () => setItems(prev => [...prev, { ...emptyItem, item_type: 'extra' }]);
@@ -285,6 +317,32 @@ export default function QuotesPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={!!deleteQuote} onOpenChange={(v) => { if (!v) setDeleteQuote(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-destructive" />
+              Delete Quote
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Are you sure you want to delete the quote <strong>"{deleteQuote?.title || 'Untitled'}"</strong> for <strong>{deleteQuote?.client_name}</strong>?
+            </p>
+            <p className="text-xs text-muted-foreground">
+              This action cannot be undone. All quote items will also be deleted.
+            </p>
+            <div className="flex gap-2 justify-end">
+              <Button variant="outline" onClick={() => setDeleteQuote(null)}>Cancel</Button>
+              <Button variant="destructive" onClick={handleDelete} disabled={deleteLoading}>
+                {deleteLoading ? 'Deleting...' : 'Delete Quote'}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Send Quote Modal */}
       {sendLead && (
         <SendMessageModal
@@ -324,6 +382,7 @@ export default function QuotesPage() {
                     <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => openSendQuote(q)}><MessageSquare className="h-3.5 w-3.5 mr-1" />Send</Button>
                     <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => openEdit(q)}><Pencil className="h-3.5 w-3.5 mr-1" />Edit</Button>
                     <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => copyQuote(q)}><Copy className="h-3.5 w-3.5 mr-1" />Copy</Button>
+                    <Button size="sm" variant="ghost" className="h-7 text-xs text-destructive hover:text-destructive" onClick={() => setDeleteQuote(q)}><Trash2 className="h-3.5 w-3.5 mr-1" />Delete</Button>
                   </div>
                 </div>
               </CardContent>
