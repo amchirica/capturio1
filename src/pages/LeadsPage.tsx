@@ -5,11 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { statusLabels, statusColors, categoryLabels, formatLabels, LeadStatus } from '@/lib/mock-data';
-import { Plus, Search, Phone, MessageSquare, ChevronRight } from 'lucide-react';
+import { Plus, Search, Phone, MessageSquare, ChevronRight, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
+import { useSubscription } from '@/hooks/useSubscription';
 import { normalizePhone, buildWhatsAppLink } from '@/lib/messaging';
+
+const FREE_LEAD_LIMIT = 5;
 
 const statusFilters: { label: string; value: LeadStatus | 'all' }[] = [
   { label: 'All', value: 'all' },
@@ -28,6 +31,10 @@ export default function LeadsPage() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { workspaceId } = useWorkspace();
+  const { isPremium } = useSubscription();
+
+  const activeLeads = leads.filter(l => l.status !== 'pierdut').length;
+  const atLimit = !isPremium && activeLeads >= FREE_LEAD_LIMIT;
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -58,11 +65,20 @@ export default function LeadsPage() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Leads</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{leads.length} total leads</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {leads.length} total leads
+            {!isPremium && <span className="ml-1.5 text-primary font-medium">· {Math.max(0, FREE_LEAD_LIMIT - activeLeads)} of {FREE_LEAD_LIMIT} slots left</span>}
+          </p>
         </div>
-        <Link to="/leads/new">
-          <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Lead</Button>
-        </Link>
+        {atLimit ? (
+          <Link to="/settings/billing">
+            <Button size="sm" variant="secondary"><Lock className="h-4 w-4 mr-1.5" />Upgrade</Button>
+          </Link>
+        ) : (
+          <Link to="/leads/new">
+            <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Lead</Button>
+          </Link>
+        )}
       </div>
 
       <div className="relative mb-4">

@@ -1,20 +1,35 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { categoryLabels, formatLabels, sourceLabels, ProjectCategory, ProjectFormat, LeadSource } from '@/lib/mock-data';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
+import { useSubscription } from '@/hooks/useSubscription';
+
+const FREE_LEAD_LIMIT = 5;
 
 export default function NewLeadPage() {
   const navigate = useNavigate();
   const { workspaceId } = useWorkspace();
+  const { isPremium } = useSubscription();
   const [loading, setLoading] = useState(false);
+  const [leadCount, setLeadCount] = useState(0);
+  const [countLoading, setCountLoading] = useState(true);
+  const atLimit = !isPremium && leadCount >= FREE_LEAD_LIMIT;
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    supabase.from('leads').select('*', { count: 'exact', head: true })
+      .eq('workspace_id', workspaceId)
+      .not('status', 'eq', 'pierdut')
+      .then(({ count }) => { setLeadCount(count || 0); setCountLoading(false); });
+  }, [workspaceId]);
   const [form, setForm] = useState({
     name: '', phone: '', email: '', category: 'altele', format: 'foto', source: 'altele',
     project_date: '', city: '', location: '', estimated_guests: '', estimated_budget: '', notes: '', project_type: '',
@@ -25,6 +40,7 @@ export default function NewLeadPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!workspaceId) { toast.error('Workspace not found'); return; }
+    if (atLimit) { toast.error(`Free plan limit: max ${FREE_LEAD_LIMIT} active leads. Upgrade to Premium for unlimited.`); return; }
     setLoading(true);
     const { error } = await supabase.from('leads').insert({
       workspace_id: workspaceId,
@@ -48,6 +64,14 @@ export default function NewLeadPage() {
         <Button variant="ghost" size="icon" onClick={() => navigate('/leads')}><ArrowLeft className="h-5 w-5" /></Button>
         <h1 className="text-xl font-bold tracking-tight">New Lead</h1>
       </div>
+
+      {atLimit && (
+        <div className="mb-4 max-w-lg p-3 rounded-lg bg-destructive/10 border border-destructive/20 flex items-center gap-2">
+          <Lock className="h-4 w-4 text-destructive shrink-0" />
+          <p className="text-xs text-destructive">You've reached the limit of {FREE_LEAD_LIMIT} active leads on the Free plan. <Link to="/settings/billing" className="underline font-medium">Upgrade to Premium</Link> for unlimited leads.</p>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
         <div>
           <Label>Client name *</Label>
