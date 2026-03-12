@@ -17,7 +17,19 @@ const FREE_LEAD_LIMIT = 5;
 export default function NewLeadPage() {
   const navigate = useNavigate();
   const { workspaceId } = useWorkspace();
+  const { isPremium } = useSubscription();
   const [loading, setLoading] = useState(false);
+  const [leadCount, setLeadCount] = useState(0);
+  const [countLoading, setCountLoading] = useState(true);
+  const atLimit = !isPremium && leadCount >= FREE_LEAD_LIMIT;
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    supabase.from('leads').select('*', { count: 'exact', head: true })
+      .eq('workspace_id', workspaceId)
+      .not('status', 'eq', 'pierdut')
+      .then(({ count }) => { setLeadCount(count || 0); setCountLoading(false); });
+  }, [workspaceId]);
   const [form, setForm] = useState({
     name: '', phone: '', email: '', category: 'altele', format: 'foto', source: 'altele',
     project_date: '', city: '', location: '', estimated_guests: '', estimated_budget: '', notes: '', project_type: '',
