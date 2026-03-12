@@ -5,11 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { statusLabels, statusColors, categoryLabels, formatLabels, LeadStatus } from '@/lib/mock-data';
-import { Plus, Search, Phone, MessageSquare, ChevronRight } from 'lucide-react';
+import { Plus, Search, Phone, MessageSquare, ChevronRight, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { useWorkspace } from '@/hooks/useWorkspace';
+import { useSubscription } from '@/hooks/useSubscription';
 import { normalizePhone, buildWhatsAppLink } from '@/lib/messaging';
+
+const FREE_LEAD_LIMIT = 5;
 
 const statusFilters: { label: string; value: LeadStatus | 'all' }[] = [
   { label: 'All', value: 'all' },
