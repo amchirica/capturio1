@@ -14,16 +14,16 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const premiumModules = ['/followups', '/quotes', '/calendar', '/projects', '/tasks', '/equipment', '/team', '/payments', '/contracts', '/templates'];
+const premiumModules = ['/tasks', '/equipment', '/team', '/payments', '/contracts', '/templates'];
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', premium: false },
   { label: 'Leads', icon: UserPlus, href: '/leads', premium: false },
   { label: 'Clients', icon: Users, href: '/clients', premium: false },
-  { label: 'Follow-up', icon: Bell, href: '/followups', premium: true },
-  { label: 'Quotes', icon: FileText, href: '/quotes', premium: true },
-  { label: 'Calendar', icon: CalIcon, href: '/calendar', premium: true },
-  { label: 'Projects', icon: FolderKanban, href: '/projects', premium: true },
+  { label: 'Follow-up', icon: Bell, href: '/followups', premium: false },
+  { label: 'Quotes', icon: FileText, href: '/quotes', premium: false },
+  { label: 'Calendar', icon: CalIcon, href: '/calendar', premium: false },
+  { label: 'Projects', icon: FolderKanban, href: '/projects', premium: false },
   { label: 'Tasks', icon: CheckSquare, href: '/tasks', premium: true },
   { label: 'Equipment', icon: Camera, href: '/equipment', premium: true },
   { label: 'Team', icon: UsersRound, href: '/team', premium: true },
