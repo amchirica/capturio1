@@ -7,7 +7,7 @@ import { formatPrice } from '@/lib/pricing';
 import {
   LayoutDashboard, UserPlus, Users, Bell, FileText, Calendar as CalIcon,
   FolderKanban, CheckSquare, Camera, UsersRound, CreditCard, Copy,
-  Settings, LogOut, Home, Menu, FileSignature, Lock, Sparkles, Loader2,
+  Settings, LogOut, Home, Menu, FileSignature, Lock, Sparkles, Loader2, Shield,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
