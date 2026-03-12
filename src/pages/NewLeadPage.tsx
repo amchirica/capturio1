@@ -27,7 +27,6 @@ export default function NewLeadPage() {
     if (!workspaceId) return;
     supabase.from('leads').select('*', { count: 'exact', head: true })
       .eq('workspace_id', workspaceId)
-      .not('status', 'eq', 'pierdut')
       .then(({ count }) => { setLeadCount(count || 0); setCountLoading(false); });
   }, [workspaceId]);
   const [form, setForm] = useState({
@@ -40,7 +39,7 @@ export default function NewLeadPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!workspaceId) { toast.error('Workspace not found'); return; }
-    if (!isPremium && leadCount >= FREE_LEAD_LIMIT) { toast.error(`Free plan limit: max ${FREE_LEAD_LIMIT} active leads. Upgrade to Premium for unlimited.`); return; }
+    if (!isPremium && leadCount >= FREE_LEAD_LIMIT) { toast.error(`Free plan limit: max ${FREE_LEAD_LIMIT} leads. Upgrade to Premium for unlimited.`); return; }
     setLoading(true);
     const { error } = await supabase.from('leads').insert({
       workspace_id: workspaceId,
