@@ -106,6 +106,7 @@ export default function LeadDetailPage() {
     { icon: Calendar, label: 'Project date', value: lead.project_date || '-', field: 'project_date' },
     { icon: Users, label: 'Guests', value: lead.estimated_guests > 0 ? `~${lead.estimated_guests}` : '-', field: 'estimated_guests' },
     { icon: Wallet, label: 'Est. budget', value: Number(lead.estimated_budget) > 0 ? `${Number(lead.estimated_budget).toLocaleString()} RON` : '-', field: 'estimated_budget' },
+    { icon: Clock, label: 'Next follow-up', value: lead.next_follow_up_at ? new Date(lead.next_follow_up_at).toLocaleDateString('en-GB') : 'Not set', field: 'next_follow_up_at' },
   ];
 
   const allStatuses: LeadStatus[] = ['nou', 'contactat', 'ofertat', 'follow_up', 'negociere', 'confirmat', 'in_desfasurare', 'livrat', 'pierdut'];
