@@ -44,11 +44,9 @@ export function useSubscription(): SubscriptionState {
     const status = ws.subscription_status || 'trialing';
     const isActive = status === 'active';
     const isTrialing = status === 'trialing' && isTrialValid;
-    const isPremium = isActive || isTrialing;
+    const isPremium = isActive;
 
-    let accessLevel: AccessLevel = 'paywall';
-    if (isPremium) accessLevel = 'premium';
-    else if (!isActive && !isTrialValid) accessLevel = 'paywall';
+    const accessLevel: AccessLevel = isActive ? 'premium' : 'free';
 
     setState({
       plan: ws.plan || 'free',
