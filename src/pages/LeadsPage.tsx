@@ -65,11 +65,20 @@ export default function LeadsPage() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-xl lg:text-2xl font-bold tracking-tight">Leads</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">{leads.length} total leads</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            {leads.length} total leads
+            {!isPremium && <span className="ml-1.5 text-primary font-medium">· {Math.max(0, FREE_LEAD_LIMIT - activeLeads)} of {FREE_LEAD_LIMIT} slots left</span>}
+          </p>
         </div>
-        <Link to="/leads/new">
-          <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Lead</Button>
-        </Link>
+        {atLimit ? (
+          <Link to="/settings/billing">
+            <Button size="sm" variant="secondary"><Lock className="h-4 w-4 mr-1.5" />Upgrade</Button>
+          </Link>
+        ) : (
+          <Link to="/leads/new">
+            <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />New Lead</Button>
+          </Link>
+        )}
       </div>
 
       <div className="relative mb-4">
