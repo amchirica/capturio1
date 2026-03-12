@@ -7,7 +7,7 @@ import { formatPrice } from '@/lib/pricing';
 import {
   LayoutDashboard, UserPlus, Users, Bell, FileText, Calendar as CalIcon,
   FolderKanban, CheckSquare, Camera, UsersRound, CreditCard, Copy,
-  Settings, LogOut, Home, Menu, FileSignature, Lock, Sparkles, Loader2,
+  Settings, LogOut, Home, Menu, FileSignature, Lock, Sparkles, Loader2, Shield,
 } from 'lucide-react';
 import { Logo } from '@/components/Logo';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -126,6 +126,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="border-t border-border p-3 space-y-0.5">
+          <Link
+            to="/admin"
+            className={cn(
+              'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
+              isActive('/admin') ? 'bg-accent text-accent-foreground' : 'text-sidebar-foreground hover:bg-secondary hover:text-foreground'
+            )}
+          >
+            <Shield className="h-5 w-5" />
+            Admin
+          </Link>
           <Link
             to="/settings/profile"
             className={cn(
