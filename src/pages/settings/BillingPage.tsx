@@ -43,7 +43,7 @@ export default function BillingPage() {
   const totalEstimate = memberCount * currentPrice;
   const intervalLabel = interval === 'year' ? 'year' : 'month';
 
-  const freeFeatures = ['5 active leads', '3 follow-ups/day', 'Basic calendar', '1 user'];
+  const freeFeatures = ['5 leads total', '3 follow-ups/day', 'Basic calendar', '1 user'];
   const premiumFeatures = ['Unlimited leads', 'Unlimited follow-ups', 'Quotes & contracts', 'Full calendar', 'Projects & tasks', 'Equipment & team', 'Unlimited templates', 'Multiple collaborators', 'Priority support'];
 
   return (
