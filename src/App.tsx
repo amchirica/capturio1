@@ -27,6 +27,7 @@ import ProfilePage from "@/pages/settings/ProfilePage";
 import StudioPage from "@/pages/settings/StudioPage";
 import BillingPage from "@/pages/settings/BillingPage";
 import PaywallPage from "@/pages/PaywallPage";
+import AdminPage from "@/pages/AdminPage";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
