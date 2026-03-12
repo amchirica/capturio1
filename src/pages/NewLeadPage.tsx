@@ -21,7 +21,7 @@ export default function NewLeadPage() {
   const [loading, setLoading] = useState(false);
   const [leadCount, setLeadCount] = useState(0);
   const [countLoading, setCountLoading] = useState(true);
-  const atLimit = !isPremium && leadCount >= FREE_LEAD_LIMIT;
+  const atLimit = !isPremium && !countLoading && leadCount >= FREE_LEAD_LIMIT;
 
   useEffect(() => {
     if (!workspaceId) return;
