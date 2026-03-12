@@ -67,7 +67,7 @@ export default function NewLeadPage() {
       {atLimit && (
         <div className="mb-4 max-w-lg p-3 rounded-lg bg-destructive/10 border border-destructive/20 flex items-center gap-2">
           <Lock className="h-4 w-4 text-destructive shrink-0" />
-          <p className="text-xs text-destructive">You've reached the limit of {FREE_LEAD_LIMIT} active leads on the Free plan. <Link to="/settings/billing" className="underline font-medium">Upgrade to Premium</Link> for unlimited leads.</p>
+          <p className="text-xs text-destructive">You've reached the limit of {FREE_LEAD_LIMIT} leads on the Free plan. <Link to="/settings/billing" className="underline font-medium">Upgrade to Premium</Link> for unlimited leads.</p>
         </div>
       )}
 
