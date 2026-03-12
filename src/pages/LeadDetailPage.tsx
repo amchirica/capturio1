@@ -214,6 +214,7 @@ export default function LeadDetailPage() {
                 <div><Label className="text-xs">Guests</Label><Input type="number" className="mt-1" value={form.estimated_guests || ''} onChange={e => set('estimated_guests', e.target.value)} /></div>
               </div>
               <div><Label className="text-xs">Estimated budget (RON)</Label><Input type="number" className="mt-1" value={form.estimated_budget || ''} onChange={e => set('estimated_budget', e.target.value)} /></div>
+              <div><Label className="text-xs">Next follow-up</Label><Input type="date" className="mt-1" value={form.next_follow_up_at ? form.next_follow_up_at.split('T')[0] : ''} onChange={e => set('next_follow_up_at', e.target.value ? new Date(e.target.value).toISOString() : '')} /></div>
             </div>
           ) : (
             <div className="space-y-3">
