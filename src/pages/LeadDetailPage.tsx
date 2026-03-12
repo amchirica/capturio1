@@ -180,11 +180,61 @@ export default function LeadDetailPage() {
 
       {/* Quick Actions */}
       {!editing && (
-        <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-1 flex-wrap">
           <Button size="sm" variant="default" onClick={() => setMessageOpen(true)}><MessageSquare className="h-4 w-4 mr-1.5" />Send Message</Button>
           {lead.phone && <Button size="sm" variant="secondary" onClick={() => window.open(`tel:${lead.phone}`)}><Phone className="h-4 w-4 mr-1.5" />Call</Button>}
           {lead.phone && <Button size="sm" variant="secondary" onClick={() => window.open(buildWhatsAppLink(lead.phone))}><MessageSquare className="h-4 w-4 mr-1.5" />WhatsApp</Button>}
           {lead.email && lead.email !== '-' && <Button size="sm" variant="secondary" onClick={() => window.open(`mailto:${lead.email}`)}><Mail className="h-4 w-4 mr-1.5" />Email</Button>}
+          <Button size="sm" variant="outline" onClick={() => setShowFollowUpPicker(!showFollowUpPicker)}><Clock className="h-4 w-4 mr-1.5" />Follow-up</Button>
+        </div>
+      )}
+
+      {/* Quick Follow-up Picker */}
+      {showFollowUpPicker && !editing && (
+        <div className="mb-6 p-3 rounded-lg bg-secondary/50 border border-border space-y-2">
+          <p className="text-xs font-medium text-muted-foreground">Set next follow-up:</p>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: 'Tomorrow', days: 1 },
+              { label: 'In 2 days', days: 2 },
+              { label: 'In 3 days', days: 3 },
+              { label: 'In 1 week', days: 7 },
+            ].map(opt => (
+              <Button key={opt.days} size="sm" variant="secondary" className="text-xs h-7" onClick={async () => {
+                const date = new Date(Date.now() + opt.days * 86400000).toISOString();
+                await supabase.from('leads').update({ next_follow_up_at: date }).eq('id', id!);
+                setLead((prev: any) => ({ ...prev, next_follow_up_at: date }));
+                setForm((prev: any) => ({ ...prev, next_follow_up_at: date }));
+                setShowFollowUpPicker(false);
+                toast.success(`Follow-up set for ${opt.label.toLowerCase()}`);
+              }}>
+                {opt.label}
+              </Button>
+            ))}
+            <Input type="date" className="h-7 w-auto text-xs" onChange={async (e) => {
+              if (!e.target.value) return;
+              const date = new Date(e.target.value).toISOString();
+              await supabase.from('leads').update({ next_follow_up_at: date }).eq('id', id!);
+              setLead((prev: any) => ({ ...prev, next_follow_up_at: date }));
+              setForm((prev: any) => ({ ...prev, next_follow_up_at: date }));
+              setShowFollowUpPicker(false);
+              toast.success('Follow-up date set!');
+            }} />
+            {lead.next_follow_up_at && (
+              <Button size="sm" variant="ghost" className="text-xs h-7 text-destructive" onClick={async () => {
+                await supabase.from('leads').update({ next_follow_up_at: null }).eq('id', id!);
+                setLead((prev: any) => ({ ...prev, next_follow_up_at: null }));
+                setForm((prev: any) => ({ ...prev, next_follow_up_at: null }));
+                setShowFollowUpPicker(false);
+                toast.success('Follow-up removed');
+              }}>
+                Clear
+              </Button>
+            )}
+          </div>
+          {lead.next_follow_up_at && (
+            <p className="text-[11px] text-muted-foreground">Current: {new Date(lead.next_follow_up_at).toLocaleDateString('en-GB')}</p>
+          )}
         </div>
       )}
 
