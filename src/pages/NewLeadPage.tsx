@@ -64,6 +64,14 @@ export default function NewLeadPage() {
         <Button variant="ghost" size="icon" onClick={() => navigate('/leads')}><ArrowLeft className="h-5 w-5" /></Button>
         <h1 className="text-xl font-bold tracking-tight">New Lead</h1>
       </div>
+
+      {atLimit && (
+        <div className="mb-4 max-w-lg p-3 rounded-lg bg-destructive/10 border border-destructive/20 flex items-center gap-2">
+          <Lock className="h-4 w-4 text-destructive shrink-0" />
+          <p className="text-xs text-destructive">You've reached the limit of {FREE_LEAD_LIMIT} active leads on the Free plan. <Link to="/settings/billing" className="underline font-medium">Upgrade to Premium</Link> for unlimited leads.</p>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
         <div>
           <Label>Client name *</Label>
