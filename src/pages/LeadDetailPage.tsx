@@ -63,6 +63,7 @@ export default function LeadDetailPage() {
       estimated_guests: Number(form.estimated_guests) || 0,
       estimated_budget: Number(form.estimated_budget) || 0,
       notes: form.notes, status: form.status,
+      next_follow_up_at: form.next_follow_up_at || null,
     }).eq('id', id!);
     setSaving(false);
     if (error) { toast.error('Error: ' + error.message); return; }
