@@ -21,7 +21,7 @@ export default function NewLeadPage() {
   const [loading, setLoading] = useState(false);
   const [leadCount, setLeadCount] = useState(0);
   const [countLoading, setCountLoading] = useState(true);
-  const atLimit = !isPremium && leadCount >= FREE_LEAD_LIMIT;
+  const atLimit = !isPremium && !countLoading && leadCount >= FREE_LEAD_LIMIT;
 
   useEffect(() => {
     if (!workspaceId) return;
@@ -40,7 +40,7 @@ export default function NewLeadPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!workspaceId) { toast.error('Workspace not found'); return; }
-    if (atLimit) { toast.error(`Free plan limit: max ${FREE_LEAD_LIMIT} active leads. Upgrade to Premium for unlimited.`); return; }
+    if (!isPremium && leadCount >= FREE_LEAD_LIMIT) { toast.error(`Free plan limit: max ${FREE_LEAD_LIMIT} active leads. Upgrade to Premium for unlimited.`); return; }
     setLoading(true);
     const { error } = await supabase.from('leads').insert({
       workspace_id: workspaceId,
@@ -121,7 +121,7 @@ export default function NewLeadPage() {
         </div>
         <div><Label>Notes</Label><Textarea placeholder="Additional details..." className="mt-1.5" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} /></div>
         <div className="flex gap-3 pt-2">
-          <Button type="submit" disabled={loading}>{loading ? 'Saving...' : 'Save lead'}</Button>
+          <Button type="submit" disabled={loading || countLoading || atLimit}>{loading ? 'Saving...' : countLoading ? 'Checking...' : 'Save lead'}</Button>
           <Button type="button" variant="secondary" onClick={() => navigate('/leads')}>Cancel</Button>
         </div>
       </form>
