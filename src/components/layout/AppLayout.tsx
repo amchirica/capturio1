@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const premiumModules = ['/followups', '/quotes', '/calendar', '/projects', '/tasks', '/equipment', '/team', '/payments', '/contracts', '/templates'];
+const premiumModules = ['/tasks', '/equipment', '/team', '/payments', '/contracts', '/templates'];
 
 const navItems = [
   { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard', premium: false },
