@@ -121,7 +121,7 @@ export default function NewLeadPage() {
         </div>
         <div><Label>Notes</Label><Textarea placeholder="Additional details..." className="mt-1.5" rows={3} value={form.notes} onChange={e => set('notes', e.target.value)} /></div>
         <div className="flex gap-3 pt-2">
-          <Button type="submit" disabled={loading}>{loading ? 'Saving...' : 'Save lead'}</Button>
+          <Button type="submit" disabled={loading || countLoading || atLimit}>{loading ? 'Saving...' : countLoading ? 'Checking...' : 'Save lead'}</Button>
           <Button type="button" variant="secondary" onClick={() => navigate('/leads')}>Cancel</Button>
         </div>
       </form>
