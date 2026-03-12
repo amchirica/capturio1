@@ -28,6 +28,7 @@ export default function LeadDetailPage() {
   const [form, setForm] = useState<any>({});
   const [messageOpen, setMessageOpen] = useState(false);
   const [activities, setActivities] = useState<any[]>([]);
+  const [showFollowUpPicker, setShowFollowUpPicker] = useState(false);
 
   useEffect(() => {
     if (!id) return;
