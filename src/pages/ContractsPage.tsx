@@ -56,8 +56,7 @@ Semnătură client: ____________________
 Data: [TODAY]`;
 
 const emptyForm = {
-  title: 'Contract prestări servicii',
-  client_name: '', client_email: '', content: defaultTemplate,
+  title: '', client_name: '', client_email: '', content: '',
   status: 'draft', total_value: '', event_date: '', notes: '',
   project_id: '', lead_id: '', signer_name: '',
 };
@@ -96,10 +95,7 @@ export default function ContractsPage() {
 
   const openNew = () => {
     setEditItem(null);
-    const content = defaultTemplate
-      .replace('[STUDIO_NAME]', workspace?.name || 'Studio')
-      .replace('[TODAY]', format(new Date(), 'dd.MM.yyyy'));
-    setForm({ ...emptyForm, content });
+    setForm({ ...emptyForm });
     setOpen(true);
   };
 
