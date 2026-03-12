@@ -95,10 +95,7 @@ export default function ContractsPage() {
 
   const openNew = () => {
     setEditItem(null);
-    const content = defaultTemplate
-      .replace('[STUDIO_NAME]', workspace?.name || 'Studio')
-      .replace('[TODAY]', format(new Date(), 'dd.MM.yyyy'));
-    setForm({ ...emptyForm, content });
+    setForm({ ...emptyForm });
     setOpen(true);
   };
 
