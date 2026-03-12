@@ -31,6 +31,10 @@ export default function LeadsPage() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const { workspaceId } = useWorkspace();
+  const { isPremium } = useSubscription();
+
+  const activeLeads = leads.filter(l => l.status !== 'pierdut').length;
+  const atLimit = !isPremium && activeLeads >= FREE_LEAD_LIMIT;
 
   useEffect(() => {
     if (!workspaceId) return;
